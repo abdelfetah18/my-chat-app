@@ -15,7 +15,7 @@ export default class UsersRepository implements Users {
     }
 
     async getByUsername(username: string): Promise<User> {
-        return await this.client.get<{ username: string }, User>(`*[_type=="user" && username==$username][0]${USER_PROPS}`,{ username });
+        return await this.client.get<{ username: string }, User>(`*[_type=="user" && username.current==$username][0]${USER_PROPS}`,{ username });
     }
 
     async updateUser(user_id: string,user: User){
