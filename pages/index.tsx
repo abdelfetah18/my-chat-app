@@ -1,11 +1,17 @@
-import React from "react";
+import React, { useState } from "react";
 import useUser from "../libs/hooks/useUser";
 import CardBox from '../components/CardBox';
 import Link from 'next/link';
 import { Icon } from "@iconify/react";
+import Modal from "../components/Modal";
+import useModal from "../libs/hooks/useModal";
+import UpdateCoverPhotoModal from "../components/UpdateCoverPhotoModal";
+import Loading from "../components/Loading";
 
 export default function Home() {
-    const { user } = useUser();
+    const [isLoading, setIsLoading] = useState(false);
+    const { user, upload_cover_image } = useUser();
+    const useModalValue = useModal();
 
     return (
         <div className='w-full flex flex-col items-center overflow-auto p-4'>
@@ -13,11 +19,10 @@ export default function Home() {
                 <div className="bg-gray-50 rounded-3xl w-full flex flex-col items-center">
                     <div className="relative w-full rounded-t-3xl bg-gray-200">
                         {
-                            user.cover_image ? (
-                                <img alt="cover_image" className="w-full aspect-[4/1] object-cover rounded-t-3xl" src={user.cover_image?.url || "/cover.png"} />
-                            ) : (
-                                <div className="w-full aspect-[4/1] object-cover rounded-t-3xl from-zinc-900 to-zinc-400 bg-gradient-to-t"></div>
-                            )
+                            <div className="relative w-full aspect-[4/1] object-cover rounded-t-3xl from-zinc-900 to-zinc-400 bg-gradient-to-t">
+                                {user.cover_image && (<img alt="cover_image" className="w-full aspect-[4/1] object-cover rounded-t-3xl" src={user.cover_image?.url || "/cover.png"} />)}
+                                <div onClick={() => useModalValue.open()} className="absolute right-2 bottom-2 w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300"><Icon icon='lucide:camera' className="mr-2" />{user.cover_image ? "Update cover image" : "Add cover image"}</div>
+                            </div>
                         }
                     </div>
                     <div className="-mt-28 z-1 w-full flex flex-col items-center">
@@ -39,6 +44,23 @@ export default function Home() {
                     </div>
                 </div>
             </div>
-        </div>
+
+            <Modal
+                animationName="FadeIn"
+                useModal={useModalValue}
+                title="Update Cover Photo"
+                description="Upload and adjust your profile cover image."
+            >
+                <UpdateCoverPhotoModal
+                    onClose={() => useModalValue.close()}
+                    onSave={async (file) => {
+                        setIsLoading(true);
+                        await upload_cover_image(file);
+                        setIsLoading(false);
+                    }} />
+            </Modal>
+
+            {isLoading && <Loading />}
+        </div >
     )
 }
