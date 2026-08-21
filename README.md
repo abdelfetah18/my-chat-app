@@ -26,15 +26,3 @@ Check out the app: [Live Demo](https://my-chat-app.onrender.com/)
 - **API**: Built with **REST API** architecture, designed to support future mobile app integration.
 
 - **Real-Time Communication**: Utilizes **WebSocket** for real-time messaging. The system is event-driven, where the WebSocket server listens for and emits events upon receiving data. The client follows a similar event-based structure to manage data exchange.
----
-
-## Images from the app
-![home](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/home.png)
-![chat](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/chat.png)
-![create_room](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/create_room.png)
-![explore](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/explore.png)
-![friends](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/friends.png)
-![rooms](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/rooms.png)
-![setting](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/setting.png)
-![update_room](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/update_room.png)
-

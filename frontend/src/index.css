@@ -1,0 +1,38 @@
+@import "tailwindcss";
+
+
+.background {
+  background: rgb(180, 142, 255);
+  background: linear-gradient(180deg, rgba(180, 142, 255, 1) 0%, rgba(100, 125, 205, 1) 100%);
+}
+
+input:focus-visible {
+  outline: none;
+}
+
+/* width */
+::-webkit-scrollbar {
+  width: 5px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  background: #f1f1f1;
+  border-radius: 25px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #ddd;
+  border-radius: 25px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #aaa;
+}
+
+@theme {
+  --color-primaryColor: #B48EFF;
+  --color-secondaryColor: #647DCD;
+}
