@@ -1,20 +1,18 @@
-import route_protection from './route_protection.js';
-import user from './user/index.js';
-import room from './room/index.js';
-import chat from './chat/index.js';
+import userRouter from './user/index.js';
+import roomRouter from './room/index.js';
+import chatRouter from './chat/index.js';
+
 import { Router } from 'express';
-import { getRoomsHandler } from './rooms.js';
-import { signInHandler } from './sign_in.js';
-import { signUpHandler } from './sign_up.js';
+import { getUserRoomsHandler } from '../../handlers/userHandlers.js';
+import { signInHandler, signUpHandler } from '../../handlers/authHandlers.js';
 
 const app = Router();
 
-app.use('/', route_protection);
-app.get('/rooms', getRoomsHandler);
+app.get('/rooms', getUserRoomsHandler);
 app.post('/sign_in', signInHandler);
 app.post('/sign_up', signUpHandler);
-app.use('/user', user);
-app.use('/room', room);
-app.use('/chat', chat);
+app.use('/user', userRouter);
+app.use('/room', roomRouter);
+app.use('/chat', chatRouter);
 
 export default app;
