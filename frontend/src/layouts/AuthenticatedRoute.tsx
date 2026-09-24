@@ -14,8 +14,7 @@ export default function AuthenticatedRoute() {
     const location = useLocation();
 
     if (!userSession.access_token) {
-        console.log("Loading");
-        return <Loading />
+        return <Loading />;
     }
 
     return (

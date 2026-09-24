@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { signIn, signUp } from "../rest_api/UserSessionRest";
+import axios from "axios";
 
 export default function useUserSession() {
     const [userSession, setUserSession] = useState<UserSession>({ access_token: '', user_id: "" });
@@ -8,6 +9,8 @@ export default function useUserSession() {
         const accessToken = localStorage.getItem("access_token");
         const userId = localStorage.getItem("user_id");
         if (accessToken && userId) {
+            // FIXME: Use Bearer format.
+            axios.defaults.headers.common.Authorization = accessToken;
             setUserSession({
                 access_token: accessToken,
                 user_id: userId,

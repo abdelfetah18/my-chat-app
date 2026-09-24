@@ -7,20 +7,24 @@ import UpdateCoverPhotoModal from "../components/UpdateCoverPhotoModal";
 import Loading from "../components/Loading";
 import { Link } from "react-router";
 import UserContext from "../contexts/UserContext";
+import HomePageSkeleton from "../components/HomePageSkeleton";
 
 export default function HomePage() {
-    console.log("HomePage");
     const [isLoading, setIsLoading] = useState(false);
-    const { user, upload_cover_image } = useContext(UserContext);
+    const { user, isLoading: userIsLoading } = useContext(UserContext);
     const useModalValue = useModal();
+
+    if (userIsLoading) {
+        return <HomePageSkeleton />;
+    }
 
     return (
         <div className='w-full flex flex-col items-center overflow-auto p-4'>
-            <div className="w-full flex flex-col items-center flex-grow overflow-auto">
+            <div className="w-full flex flex-col items-center grow overflow-auto">
                 <div className="bg-gray-50 rounded-3xl w-full flex flex-col items-center">
                     <div className="relative w-full rounded-t-3xl bg-gray-200">
-                        <div className="relative w-full aspect-[4/1] object-cover rounded-t-3xl from-zinc-900 to-zinc-400 bg-gradient-to-t">
-                            {user.cover_image && (<img alt="cover_image" className="w-full aspect-[4/1] object-cover rounded-t-3xl" src={user.cover_image?.url || "/cover.png"} />)}
+                        <div className="relative w-full aspect-4/1 object-cover rounded-t-3xl from-zinc-900 to-zinc-400 bg-linear-to-t">
+                            {user.cover_image && (<img alt="cover_image" className="w-full aspect-4/1 object-cover rounded-t-3xl" src={user.cover_image?.url || "/cover.png"} />)}
                             <div onClick={() => useModalValue.open()} className="absolute right-2 bottom-2 w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300 z-50"><Icon icon='lucide:camera' className="mr-2" />{user.cover_image ? "Update cover image" : "Add cover image"}</div>
                         </div>
                     </div>
@@ -52,9 +56,9 @@ export default function HomePage() {
             >
                 <UpdateCoverPhotoModal
                     onClose={() => useModalValue.close()}
-                    onSave={async (file) => {
+                    onSave={async (_) => {
                         setIsLoading(true);
-                        await upload_cover_image(file);
+                        // await upload_cover_image(file);
                         setIsLoading(false);
                     }} />
             </Modal>
