@@ -1,56 +1,39 @@
-import { type Dispatch, type SetStateAction, useEffect, useRef, useState } from "react";
-import { UserSessionLocalStorage } from "../storage/UserSessionLocalStorage";
-import { UserSessionRest } from "../rest_api/UserSessionRest";
-import axios from "axios";
+import { useEffect, useState } from "react";
+import { signIn, signUp } from "../rest_api/UserSessionRest";
 
-interface Result<T> {
-    status: "success" | "error";
-    message?: string;
-    data?: T;
-}
-
-interface ReturnValue {
-    userSession: UserSession;
-    setUserSession: Dispatch<SetStateAction<UserSession>>;
-    signIn: (userCredentials: UserCredentials) => Promise<Result<UserSession>>;
-    signUp: (user: User) => Promise<Result<User>>;
-};
-
-export default function useUserSession(): ReturnValue {
-    const [userSession, setUserSession] = useState<UserSession>({ access_token: '' });
-    const userSessionLocalStorage = useRef<UserSessionLocalStorage>(null);
-    const userSessionRest = useRef<UserSessionRest>(new UserSessionRest(axios));
+export default function useUserSession() {
+    const [userSession, setUserSession] = useState<UserSession>({ access_token: '', user_id: "" });
 
     useEffect(() => {
-        userSessionLocalStorage.current = new UserSessionLocalStorage(localStorage);
-        let _userSession = userSessionLocalStorage.current.get();
-        if (_userSession instanceof Error) {
-            if (!(['/sign_in', '/sign_up'].includes(window.location.pathname)))
-                window.location.href = '/sign_in';
+        const accessToken = localStorage.getItem("access_token");
+        const userId = localStorage.getItem("user_id");
+        if (accessToken && userId) {
+            setUserSession({
+                access_token: accessToken,
+                user_id: userId,
+            });
         }
-
-        setUserSession(_userSession as UserSession);
     }, []);
 
-    const signIn = async (userCredentials: UserCredentials): Promise<Result<UserSession>> => {
-        let response = await userSessionRest.current.sign_in(userCredentials);
-        if (response.status == "success") {
-            setUserSession(response.data);
-            userSessionLocalStorage.current!.set(response.data);
-            return { status: "success", data: response.data };
+    const signInHandler = async (userCredentials: UserCredentials): Promise<UserSession> => {
+        try {
+            const response = await signIn(userCredentials);
+            localStorage.setItem("access_token", response.data.access_token);
+            localStorage.setItem("user_id", response.data.user_id);
+            return response.data;
+        } catch (error) {
+            throw error;
         }
-
-        return { status: "error", message: response.message };
     }
 
-    const signUp = async (user: User): Promise<Result<User>> => {
-        let response = await userSessionRest.current.sign_up(user);
-        if (response.status == "success") {
-            return { status: "success", data: response.data };
+    const signUpHandler = async (createUserForm: CreateUserForm): Promise<User> => {
+        try {
+            const response = await signUp(createUserForm);
+            return response.data;
+        } catch (error) {
+            throw error;
         }
-
-        return { status: "error", message: response.message };
     }
 
-    return { userSession, setUserSession, signIn, signUp };
+    return { userSession, setUserSession, signInHandler, signUpHandler };
 }

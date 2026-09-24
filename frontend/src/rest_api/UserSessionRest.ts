@@ -1,4 +1,4 @@
-import { type AxiosInstance } from "axios";
+import axios from "axios";
 
 interface UserSessionResponse<T> {
     status: string;
@@ -6,17 +6,10 @@ interface UserSessionResponse<T> {
     message?: string;
 };
 
-export class UserSessionRest {
-    axios: AxiosInstance;
-    constructor(axios: AxiosInstance) {
-        this.axios = axios;
-    }
+export async function signIn(userCredentials: UserCredentials): Promise<UserSessionResponse<UserSession>> {
+    return await axios.post('/api/v1/sign_in', userCredentials);
+}
 
-    async sign_in(userCredentials: UserCredentials): Promise<UserSessionResponse<UserSession>> {
-        return await this.axios.post<UserSessionResponse<UserSession>>('/api/v1/sign_in', userCredentials).then(response => response.data);
-    }
-
-    async sign_up(user: User): Promise<UserSessionResponse<User>> {
-        return await this.axios.post<UserSessionResponse<User>>('/api/v1/sign_up', user).then(response => response.data);
-    }
-};
+export async function signUp(createUserForm: CreateUserForm): Promise<UserSessionResponse<User>> {
+    return await axios.post('/api/v1/sign_up', createUserForm);
+}

@@ -12,5 +12,5 @@ class UsersSessions {
     client: DatabaseClient;
 
     signIn(userCredentials: UserCredentials): Promise<UserSession>;
-    signUp(user: User): Promise<User>;
+    signUp(signUpForm: SignUpForm): Promise<User>;
 }

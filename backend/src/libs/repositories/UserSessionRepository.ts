@@ -4,6 +4,7 @@ import JWT from "jsonwebtoken"
 import bcrypt from "bcrypt";
 import { USER_PROPS } from "../database/props.js";
 import { env } from "../../env.js";
+import type { SignUpForm } from "../../zod-schemas/signup-form.js";
 
 export default class UsersSessionsRepository implements UsersSessions {
     client: DatabaseClient;
@@ -28,7 +29,12 @@ export default class UsersSessionsRepository implements UsersSessions {
         return { access_token, user_id: user._id! };
     }
 
-    async signUp(user: User): Promise<User> {
-        return await this.client.add<User>("user", user);
+    async signUp(signUpForm: SignUpForm): Promise<User> {
+        return await this.client.add<User>("user", {
+            username: signUpForm.username,
+            email: signUpForm.email,
+            password: signUpForm.password,
+            bio: "",
+        });
     }
 }

@@ -20,7 +20,7 @@ export default function App() {
       <Routes>
         <Route element={<UnAuthenticatedRoute />}>
           <Route path="sign_in" element={<SignInPage />} />
-          <Route path="sign_in" element={<SignUpPage />} />
+          <Route path="sign_up" element={<SignUpPage />} />
         </Route>
         <Route element={<AuthenticatedRoute />}>
           <Route index element={<HomePage />} />
