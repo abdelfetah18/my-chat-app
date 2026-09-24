@@ -1,37 +1,30 @@
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
+import axios from "axios";
 
 interface FriendsRestResponse<T> {
     status: string;
     data: T;
 };
 
-export class FriendsRest {
-    axios: ProtectedAxiosInstance;
-    constructor(axios: ProtectedAxiosInstance){
-        this.axios = axios;
-    }
+export async function getPeopleMayKnow(): Promise<FriendsRestResponse<User[]>> {
+    return await axios.get('/api/v1/user/people_may_know');
+}
 
-    async getPeopleMayKnow() : Promise<FriendsRestResponse<User[]>> {
-        return await this.axios.get<FriendsRestResponse<User[]>>('/api/v1/user/people_may_know').then(response => response.data);
-    }
+export async function getFriendRequests(): Promise<FriendsRestResponse<Friend[]>> {
+    return await axios.get('/api/v1/user/friend_requests');
+}
 
-    async getFriendRequests() : Promise<FriendsRestResponse<Friend[]>> {
-        return await this.axios.get<FriendsRestResponse<Friend[]>>('/api/v1/user/friend_requests').then(response => response.data);
-    }
+export async function acceptFriendRequest(friend_id: string): Promise<FriendsRestResponse<Friend>> {
+    return await axios.post('/api/v1/user/accept', { friend_id });
+}
 
-    async accept(friend_id: string): Promise<FriendsRestResponse<Friend>> {
-        return await this.axios.post<FriendsRestResponse<Friend>,{ friend_id: string }>('/api/v1/user/accept', { friend_id }).then(response => response.data);
-    }
+export async function rejectFriendRequest(friend_id: string): Promise<FriendsRestResponse<Friend>> {
+    return await axios.post('/api/v1/user/reject', { friend_id });
+}
 
-    async reject(friend_id: string): Promise<FriendsRestResponse<Friend>> {
-        return await this.axios.post<FriendsRestResponse<Friend>,{ friend_id: string }>('/api/v1/user/reject', { friend_id }).then(response => response.data);
-    }
+export async function inviteFriend(user_id: string): Promise<FriendsRestResponse<Friend>> {
+    return await axios.post('/api/v1/user/invite', { friend_id: user_id });
+}
 
-    async invite(user_id: string): Promise<FriendsRestResponse<Friend>> {
-        return await this.axios.post<FriendsRestResponse<Friend>,{ friend_id: string }>('/api/v1/user/invite', { friend_id: user_id }).then(response => response.data);
-    }
-
-    async getAllFriends():Promise<FriendsRestResponse<Friend[]>> {
-        return await this.axios.get<FriendsRestResponse<Friend[]>>('/api/v1/user/friends').then(response => response.data);
-    }
-};
+export async function getAllFriends(): Promise<FriendsRestResponse<Friend[]>> {
+    return await axios.get('/api/v1/user/friends');
+}

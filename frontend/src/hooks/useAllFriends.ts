@@ -1,19 +1,15 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import UserSessionContext from "../contexts/UserSessionContext";
-import { FriendsRest } from "../rest_api/FriendsRest";
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
+import { useEffect, useState } from "react";
+import * as FriendsRest from "../rest_api/FriendsRest";
 
 export default function useAllFriends() {
-    const userSession = useContext(UserSessionContext);
     const [friends, setFriends] = useState<Friend[]>([]);
-    const friendsRest = useRef<FriendsRest>(new FriendsRest(new ProtectedAxiosInstance(userSession.access_token)));
 
     useEffect(() => {
         getAllFriends();
     }, []);
 
     const getAllFriends = async () => {
-        let response = await friendsRest.current.getAllFriends();
+        const response = await FriendsRest.getAllFriends();
         if (response.status == "success") {
             setFriends(response.data);
         }

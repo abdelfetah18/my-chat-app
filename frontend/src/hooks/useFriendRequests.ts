@@ -1,17 +1,13 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
-import UserSessionContext from "../contexts/UserSessionContext";
-import { FriendsRest } from "../rest_api/FriendsRest";
+import { useContext, useEffect, useState } from "react";
+import * as FriendsRest from "../rest_api/FriendsRest";
 import ToastContext from "../contexts/ToastContext";
 
 export default function useFriendRequests() {
     const toastManager = useContext(ToastContext);
-    const userSession = useContext(UserSessionContext);
     const [friendRequests, setFriendRequests] = useState<Friend[]>([]);
-    const friendsRest = useRef<FriendsRest>(new FriendsRest(new ProtectedAxiosInstance(userSession.access_token)));
 
     useEffect(() => {
-        friendsRest.current.getFriendRequests().then(response => {
+        FriendsRest.getFriendRequests().then(response => {
             if (response.status == "success") {
                 setFriendRequests(response.data);
             }
@@ -19,7 +15,7 @@ export default function useFriendRequests() {
     }, []);
 
     const acceptFriend = async (friend_id: string): Promise<Friend> => {
-        let response = await friendsRest.current.accept(friend_id);
+        let response = await FriendsRest.acceptFriendRequest(friend_id);
         if (response.status == "success") {
             toastManager.alertSuccess("Friend Request Accepted Successfuly");
             setFriendRequests(state => {
@@ -32,9 +28,9 @@ export default function useFriendRequests() {
         }
         throw new Error("acceptFriend failed");
     }
-    
+
     const rejectFriend = async (friend_id: string): Promise<Friend> => {
-        let response = await friendsRest.current.reject(friend_id);
+        let response = await FriendsRest.rejectFriendRequest(friend_id);
         if (response.status == "success") {
             setFriendRequests(state => {
                 let list = [...state];

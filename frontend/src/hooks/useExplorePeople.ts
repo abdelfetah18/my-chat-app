@@ -1,17 +1,13 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
-import UserSessionContext from "../contexts/UserSessionContext";
-import { FriendsRest } from "../rest_api/FriendsRest";
+import { useContext, useEffect, useState } from "react";
+import * as FriendsRest from "../rest_api/FriendsRest";
 import ToastContext from "../contexts/ToastContext";
 
 export default function useExplorePeople() {
     const toastManager = useContext(ToastContext);
-    const userSession = useContext(UserSessionContext);
     const [peopleMayKnow, setPeopleMayKnow] = useState<User[]>([]);
-    const friendsRest = useRef<FriendsRest>(new FriendsRest(new ProtectedAxiosInstance(userSession.access_token)));
 
     useEffect(() => {
-        friendsRest.current.getPeopleMayKnow().then(response => {
+        FriendsRest.getPeopleMayKnow().then(response => {
             if (response.status == "success") {
                 setPeopleMayKnow(response.data);
             }
@@ -19,7 +15,7 @@ export default function useExplorePeople() {
     }, []);
 
     const inviteFriend = async (user_id: string): Promise<Friend> => {
-        let response = await friendsRest.current.invite(user_id);
+        let response = await FriendsRest.inviteFriend(user_id);
         if (response.status == "success") {
             toastManager.alertSuccess("Friend request sent successfuly.");
 
