@@ -5,12 +5,13 @@ import chatRouter from './chat/index.js';
 import { Router } from 'express';
 import { getUserRoomsHandler } from '../../handlers/userHandlers.js';
 import { signInHandler, signUpHandler } from '../../handlers/authHandlers.js';
+import { authMiddleware } from '../../middlewares/authMiddlewares.js';
 
 const app = Router();
 
-app.get('/rooms', getUserRoomsHandler);
 app.post('/sign_in', signInHandler);
 app.post('/sign_up', signUpHandler);
+app.get('/rooms', authMiddleware, getUserRoomsHandler);
 app.use('/user', userRouter);
 app.use('/room', roomRouter);
 app.use('/chat', chatRouter);
