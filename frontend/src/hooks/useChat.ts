@@ -1,16 +1,24 @@
 import { useContext, useEffect, useRef, useState } from "react";
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
 import UserSessionContext from "../contexts/UserSessionContext";
-import { ChatsRest } from "../rest_api/ChatsRest";
-import { MessagesRest } from "../rest_api/MessagesRest";
+import * as ChatsRest from "../rest_api/ChatsRest";
+import * as MessagesRest from "../rest_api/MessagesRest";
 import UserContext from "../contexts/UserContext";
+
+const initChat: Chat = {
+    _id: '',
+    theme: '',
+    bio: 'Welcome to the chat',
+    messages: [],
+    target: {
+        _id: '',
+        name: '',
+    },
+};
 
 export default function useChat(chat_id: string) {
     const userSession = useContext(UserSessionContext);
     const { user } = useContext(UserContext);
-    const chatsRest = useRef<ChatsRest>(new ChatsRest(new ProtectedAxiosInstance(userSession.access_token)));
-    const messagesRest = useRef<MessagesRest>(new MessagesRest(new ProtectedAxiosInstance(userSession.access_token)));
-    const [chat, setChat] = useState<Chat>({ _id: '', theme: '', bio: 'Welcome to the chat', messages: [], target: { username: 'User', profile_image: undefined, bio: "" } });
+    const [chat, setChat] = useState<Chat>(initChat);
     const ws = useRef<WebSocket | null>(null);
 
     useEffect(() => {
@@ -22,7 +30,7 @@ export default function useChat(chat_id: string) {
             });
         }
 
-        chatsRest.current.getChatById(chat_id, 0).then(response => {
+        ChatsRest.getChatById(chat_id, 0).then(response => {
             if (response.status == "success") {
                 setChat(response.data);
             }
@@ -46,7 +54,7 @@ export default function useChat(chat_id: string) {
     }
 
     const sendImage = async (image: File): Promise<Message> => {
-        let response = await messagesRest.current.send_image(chat_id, image);
+        let response = await MessagesRest.sendImage(chat_id, image);
         if (response.status == "success") {
             return response.data;
         }

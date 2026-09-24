@@ -1,15 +1,11 @@
-import { useContext, useEffect, useRef, useState } from "react";
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
-import UserSessionContext from "../contexts/UserSessionContext";
-import { ChatsRest } from "../rest_api/ChatsRest";
+import { useEffect, useState } from "react";
+import * as ChatsRest from "../rest_api/ChatsRest";
 
 export default function useChats() {
-    const userSession = useContext(UserSessionContext);
     const [chats, setChats] = useState<Chat[]>([]);
-    const chatsRest = useRef<ChatsRest>(new ChatsRest(new ProtectedAxiosInstance(userSession.access_token)));
 
     useEffect(() => {
-        chatsRest.current.getRecent().then(response => {
+        ChatsRest.getRecentChats().then(response => {
             if (response.status == "success") {
                 setChats(response.data);
             }
@@ -17,7 +13,7 @@ export default function useChats() {
     }, []);
 
     const search = async (query: string): Promise<void> => {
-        let response = await chatsRest.current.getChatsByName(query);
+        let response = await ChatsRest.searchChats(query);
         if (response.status == "success") {
             setChats(response.data);
         }

@@ -1,25 +1,18 @@
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
+import axios from "axios";
 
 interface ChatsRestResponse<T> {
     status: string;
     data: T;
 };
 
-export class ChatsRest {
-    axios: ProtectedAxiosInstance;
-    constructor(axios: ProtectedAxiosInstance) {
-        this.axios = axios;
-    }
+export async function getRecentChats(): Promise<ChatsRestResponse<Chat[]>> {
+    return await axios.get("/api/v1/chat/recent");
+}
 
-    async getRecent(): Promise<ChatsRestResponse<Chat[]>> {
-        return await this.axios.get<ChatsRestResponse<Chat[]>>("/api/v1/chat/recent").then(response => response.data);
-    }
+export async function searchChats(query: string): Promise<ChatsRestResponse<Chat[]>> {
+    return await axios.get(`/api/v1/chat/search?q=${query}`);
+}
 
-    async getChatsByName(query: string): Promise<ChatsRestResponse<Chat[]>> {
-        return await this.axios.get<ChatsRestResponse<Chat[]>>(`/api/v1/chat/search?q=${query}`).then(response => response.data);
-    }
-
-    async getChatById(chat_id: string, offset: number): Promise<ChatsRestResponse<Chat>> {
-        return await this.axios.get<ChatsRestResponse<Chat>>(`/api/v1/chat/${chat_id}?offset=${offset}`).then(response => response.data);
-    }
-};
+export async function getChatById(chat_id: string, offset: number): Promise<ChatsRestResponse<Chat>> {
+    return await axios.get(`/api/v1/chat/${chat_id}?offset=${offset}`);
+}
