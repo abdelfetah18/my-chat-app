@@ -80,8 +80,8 @@ export default function RoomChatBox() {
                                     const user = member.user as User;
 
                                     return (
-                                        <div key={index} className='flex items-center gap-2 p-2 border rounded-xl'>
-                                            <div className='h-10 w-10 bg-gray-200 rounded-lg'>
+                                        <div key={index} className='flex items-center gap-2 p-2 border border-gray-200 rounded-xl'>
+                                            <div className='h-10 w-10'>
                                                 <img alt="profile_image" src={user.profile_image?.url || "/profile.png"} className='h-full w-full object-cover rounded-full' />
                                             </div>
                                             <div className='flex flex-col'>
