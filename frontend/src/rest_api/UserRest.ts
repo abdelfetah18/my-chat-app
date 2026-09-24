@@ -14,13 +14,13 @@ export async function updateUserProfile(user: User): Promise<UserRestResponse<Us
     return await axios.post("/api/v1/user/update", user);
 }
 
-export async function uploadCoverImage(cover_image: File): Promise<UserRestResponse<Asset>> {
+export async function uploadUserCoverImage(cover_image: File): Promise<UserRestResponse<Asset>> {
     let form = new FormData();
     form.append('cover_image', cover_image);
     return await axios.post('/api/v1/user/upload_cover_image', form);
 }
 
-export async function uploadProfileImage(profile_image: File): Promise<UserRestResponse<Asset>> {
+export async function uploadUserProfileImage(profile_image: File): Promise<UserRestResponse<Asset>> {
     let form = new FormData();
     form.append('profile_image', profile_image);
     return await axios.post('/api/v1/user/upload_profile_image', form);

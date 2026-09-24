@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser } from "../rest_api/UserRest";
+import { getCurrentUser, uploadUserCoverImage } from "../rest_api/UserRest";
 
 const initUser: User = {
     _id: crypto.randomUUID(),
@@ -23,5 +23,13 @@ export default function useUser() {
         loadCurrentUser();
     }, []);
 
-    return { user, isLoading };
+    const uploadCoverImage = async (file: File) => {
+        const result = await uploadUserCoverImage(file);
+        if (result.data) {
+            setUser(state => ({ ...state, cover_image: { url: result.data.url } }));
+        }
+        setIsLoading(false);
+    }
+
+    return { user, isLoading, uploadCoverImage };
 }

@@ -11,7 +11,7 @@ import HomePageSkeleton from "../components/HomePageSkeleton";
 
 export default function HomePage() {
     const [isLoading, setIsLoading] = useState(false);
-    const { user, isLoading: userIsLoading } = useContext(UserContext);
+    const { user, isLoading: userIsLoading, uploadCoverImage } = useContext(UserContext);
     const useModalValue = useModal();
 
     if (userIsLoading) {
@@ -56,9 +56,9 @@ export default function HomePage() {
             >
                 <UpdateCoverPhotoModal
                     onClose={() => useModalValue.close()}
-                    onSave={async (_) => {
+                    onSave={async (file: File) => {
                         setIsLoading(true);
-                        // await upload_cover_image(file);
+                        await uploadCoverImage(file);
                         setIsLoading(false);
                     }} />
             </Modal>
