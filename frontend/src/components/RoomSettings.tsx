@@ -1,21 +1,16 @@
-import { useContext } from "react";
 import EditRoom from "./EditRoom";
 import { Icon } from "@iconify/react";
-import UserSessionContext from "../contexts/UserSessionContext";
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
-import { RoomsRest } from "../rest_api/RoomsRest";
+import * as RoomsRest from "../rest_api/RoomsRest";
 
 interface RoomSettingsProps {
     roomId: string;
 }
 
 export default function RoomSettings({ roomId }: RoomSettingsProps) {
-    const userSession = useContext(UserSessionContext);
-    const roomsRest = new RoomsRest(new ProtectedAxiosInstance(userSession.access_token));
 
     async function deleteRoomHandler(): Promise<void> {
         try {
-            await roomsRest.delete(roomId);
+            await RoomsRest.deleteRoom(roomId);
             window.location.href = "/";
         } catch (error) {
             alert(error);
@@ -32,7 +27,7 @@ export default function RoomSettings({ roomId }: RoomSettingsProps) {
                     <div>Delete Room</div>
                 </div>
             </div>
-            <div className="flex-grow flex flex-col px-2 overflow-auto">
+            <div className="grow flex flex-col px-2 overflow-auto">
                 <EditRoom roomId={roomId} />
             </div>
         </div>

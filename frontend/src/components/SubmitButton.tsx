@@ -47,3 +47,11 @@ export default function SubmitButton({ text, icon, onClick, className }: SubmitB
         </div>
     )
 }
+
+export function SubmitButtonSkeleton() {
+    return (
+        <div className="flex items-center justify-center">
+            <div className={"w-full h-8 bg-gray-300 animate-pulse rounded-full"}></div>
+        </div>
+    )
+}

@@ -1,63 +1,57 @@
-import { ProtectedAxiosInstance } from "../utils/ProtectedAxiosInstance";
+import axios from "axios";
 
 interface RoomsRestResponse<T> {
     status: string;
     data: T;
 };
 
-export class RoomsRest {
-    axios: ProtectedAxiosInstance;
-    constructor(axios: ProtectedAxiosInstance) {
-        this.axios = axios;
-    }
 
-    async getExploreRooms(): Promise<RoomsRestResponse<Room[]>> {
-        return await this.axios.get<RoomsRestResponse<Room[]>>("/api/v1/room/explore").then(response => response.data);
-    }
+export async function getExploreRooms(): Promise<RoomsRestResponse<Room[]>> {
+    return await axios.get("/api/v1/room/explore");
+}
 
-    async join(room_id: string): Promise<void> {
-        await this.axios.post<RoomsRestResponse<Room>, { room_id: string }>("/api/v1/room/join", { room_id }).then(response => response.data);
-    }
+export async function joinRoom(room_id: string): Promise<void> {
+    await axios.post("/api/v1/room/join", { room_id });
+}
 
-    async create(room: Room): Promise<RoomsRestResponse<Room>> {
-        return await this.axios.post<RoomsRestResponse<Room>, { room: Room }>("/api/v1/room/create", { room }).then(response => response.data);
-    }
+export async function createRoom(room: Room): Promise<RoomsRestResponse<Room>> {
+    return await axios.post("/api/v1/room/create", { room });
+}
 
-    async leave(room_id: string): Promise<void> {
-        await this.axios.post<RoomsRestResponse<any>, { room_id: string }>('/api/v1/room/leave', { room_id }).then(response => response.data);
-    }
+export async function leaveRoom(room_id: string): Promise<void> {
+    await axios.post("/api/v1/room/leave", { room_id });
+}
 
-    async delete(room_id: string): Promise<void> {
-        await this.axios.post<RoomsRestResponse<any>, { room_id: string }>('/api/v1/room/delete', { room_id }).then(response => response.data);
-    }
+export async function deleteRoom(room_id: string): Promise<void> {
+    await axios.post('/api/v1/room/delete', { room_id });
+}
 
-    async update(room: Room): Promise<RoomsRestResponse<Room>> {
-        return await this.axios.post<RoomsRestResponse<Room>, Room>("/api/v1/room/update", room).then(response => response.data);
-    }
+export async function updateRoom(room: Room): Promise<RoomsRestResponse<Room>> {
+    return await axios.post("/api/v1/room/update", room);
+}
 
-    async upload_profile_image(room_id: string, profile_image: File): Promise<Asset> {
-        let form = new FormData();
-        form.append('profile_image', profile_image);
-        form.append('room_id', room_id);
-        return await this.axios.post<Asset, FormData>('/api/v1/room/upload_profile_image', form).then(response => response.data);
-    }
+export async function uploadRoomProfileImage(room_id: string, profile_image: File): Promise<Asset> {
+    let form = new FormData();
+    form.append('profile_image', profile_image);
+    form.append('room_id', room_id);
+    return await axios.post('/api/v1/room/upload_profile_image', form);
+}
 
-    async upload_cover_image(room_id: string, cover_image: File): Promise<Asset> {
-        let form = new FormData();
-        form.append('cover_image', cover_image);
-        form.append('room_id', room_id);
-        return await this.axios.post<Asset, FormData>('/api/v1/room/upload_cover_image', form).then(response => response.data);
-    }
+export async function uploadRoomCoverImage(room_id: string, cover_image: File): Promise<Asset> {
+    let form = new FormData();
+    form.append('cover_image', cover_image);
+    form.append('room_id', room_id);
+    return await axios.post('/api/v1/room/upload_cover_image', form);
+}
 
-    async getById(room_id: string): Promise<RoomsRestResponse<Room>> {
-        return await this.axios.get<RoomsRestResponse<Room>>(`/api/v1/room/${room_id}`).then(response => response.data);
-    }
+export async function getRoomById(room_id: string): Promise<RoomsRestResponse<Room>> {
+    return await axios.get(`/api/v1/room/${room_id}`);
+}
 
-    async getMyRooms(): Promise<RoomsRestResponse<Room[]>> {
-        return await this.axios.get<RoomsRestResponse<Room[]>>("/api/v1/rooms").then(response => response.data);
-    }
+export async function getMyRooms(): Promise<RoomsRestResponse<Room[]>> {
+    return await axios.get("/api/v1/rooms");
+}
 
-    async getRoomMembers(room_id: string): Promise<RoomsRestResponse<RoomMember[]>> {
-        return await this.axios.get<RoomsRestResponse<RoomMember[]>>(`/api/v1/room/${room_id}/members`).then(response => response.data);
-    }
-};
+export async function getRoomMembers(room_id: string): Promise<RoomsRestResponse<RoomMember[]>> {
+    return await axios.get(`/api/v1/room/${room_id}/members`);
+}
