@@ -6,14 +6,3 @@ interface Friend {
     chat?: Chat;
     _createdAt?: string;
 }
-
-class Friends {
-    client: DatabaseClient;
-
-
-    getFriendRequests(user_id: string): Promise<Friend[]>;
-    getPeopleMayKnow(user_id: string): Promise<User[]>;
-    addFriend(user_id: string, friend_id: string): Promise<Friend>;
-    acceptFriend(friend_id: string): Promise<Friend>;
-    rejectFriend(friend_id: string): Promise<Friend>;
-}

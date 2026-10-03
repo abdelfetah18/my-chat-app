@@ -17,17 +17,3 @@ interface CreateUserForm {
     email: string;
     password: string;
 }
-
-class Users {
-    client: DatabaseClient;
-
-    getUser(user_id: string): Promise<User>;
-    getByUsername(username: string): Promise<User>;
-    updateUser(user_id: string, user: User): Promise<User>;
-    uploadProfileImage(user_id: string, file_Path: string): Promise<Asset>;
-    uploadCoverImage(user_id: string, file_Path: string): Promise<Asset>;
-    // createUser
-    // getUser
-    // getExplorePeople
-    // getUserWithPassword
-}
