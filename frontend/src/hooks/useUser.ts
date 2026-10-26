@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { getCurrentUser, uploadUserCoverImage } from "../rest_api/UserRest";
+import { getCurrentUser, updateUserProfile } from "../rest_api/UserRest";
+import { uploadAsset } from "../rest_api/AssetRest";
 
 const initUser: User = {
     _id: crypto.randomUUID(),
@@ -7,7 +8,15 @@ const initUser: User = {
     bio: "",
 };
 
-export default function useUser() {
+export type UseUserReturnValue = {
+    user: User;
+    isLoading: boolean;
+    updateUser: (updateUserForm: UpdateUserForm) => void;
+    uploadCoverImage: (file: File, onUploadProgress: (percent: number) => void) => Promise<Asset | undefined>;
+    uploadProfileImage: (file: File, onUploadProgress: (percent: number) => void) => Promise<Asset | undefined>;
+}
+
+export default function useUser(): UseUserReturnValue {
     const [user, setUser] = useState<User>(initUser);
     const [isLoading, setIsLoading] = useState(true);
 
@@ -23,13 +32,22 @@ export default function useUser() {
         loadCurrentUser();
     }, []);
 
-    const uploadCoverImage = async (file: File) => {
-        const result = await uploadUserCoverImage(file);
-        if (result.data) {
-            setUser(state => ({ ...state, cover_image: { url: result.data.url } }));
-        }
-        setIsLoading(false);
+    const uploadProfileImage = async (file: File, onUploadProgress: (percent: number) => void): Promise<Asset | undefined> => {
+        const result = await uploadAsset(file, onUploadProgress);
+        return result.data;
     }
 
-    return { user, isLoading, uploadCoverImage };
+    const uploadCoverImage = async (file: File, onUploadProgress: (percent: number) => void): Promise<Asset | undefined> => {
+        const result = await uploadAsset(file, onUploadProgress);
+        return result.data;
+    }
+
+    const updateUser = async (updateUserForm: UpdateUserForm) => {
+        const result = await updateUserProfile(updateUserForm);
+        if(result.data){
+            setUser(result.data);
+        }
+    }
+
+    return { user, isLoading, uploadCoverImage, uploadProfileImage, updateUser };
 }

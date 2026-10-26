@@ -1,4 +1,5 @@
 import { SanityClient, type AttributeSet, type QueryParams, type SanityDocumentStub } from '@sanity/client';
+import type { Readable } from 'stream';
 
 export default class DBClient implements DatabaseClient {
     client: SanityClient;
@@ -42,5 +43,9 @@ export default class DBClient implements DatabaseClient {
         }).commit();
 
         return imageAsset;
+    }
+
+    async uploadAssetNew(buffer: Buffer): Promise<Asset> {
+        return await this.client.assets.upload("image", buffer);
     }
 }

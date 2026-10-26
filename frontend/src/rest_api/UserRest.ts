@@ -10,8 +10,8 @@ export async function getCurrentUser(): Promise<UserRestResponse<User>> {
     return await axios.get("/api/v1/user");
 }
 
-export async function updateUserProfile(user: User): Promise<UserRestResponse<User>> {
-    return await axios.post("/api/v1/user/update", user);
+export async function updateUserProfile(updateUserForm: UpdateUserForm): Promise<UserRestResponse<User>> {
+    return await axios.post("/api/v1/user/update", updateUserForm);
 }
 
 export async function uploadUserCoverImage(cover_image: File): Promise<UserRestResponse<Asset>> {

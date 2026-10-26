@@ -8,6 +8,7 @@ import UsersRepository from "./libs/repositories/UsersRepository.js";
 import MessagesRepository from "./libs/repositories/MessagesRepository.js";
 import UsersSessionsRepository from "./libs/repositories/UserSessionRepository.js";
 import FriendsRepository from "./libs/repositories/FriendsRepository.js";
+import AssetsRepository from "./libs/repositories/AssetsRepository.js";
 
 const dbClient = new DBClient(client);
 
@@ -19,6 +20,7 @@ const chatMembersRepository = new ChatMembersRepository(dbClient);
 const messagesRepository = new MessagesRepository(dbClient);
 const usersSessionsRepository = new UsersSessionsRepository(dbClient);
 const friendsRepository = new FriendsRepository(dbClient);
+const assetsRepository = new AssetsRepository(dbClient);
 
 
 export {
@@ -29,5 +31,6 @@ export {
     chatMembersRepository,
     messagesRepository,
     usersSessionsRepository,
-    friendsRepository
+    friendsRepository,
+    assetsRepository,
 };

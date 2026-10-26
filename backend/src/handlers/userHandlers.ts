@@ -1,5 +1,7 @@
 import { type Response, type Request } from "express";
 import { chatMembersRepository, chatsRepository, friendsRepository, roomsRepository, usersRepository } from "../repository.js";
+import { updateUserFormSchema } from "../zod-schemas/update-user-form.js";
+import z from "zod";
 
 export const acceptFriendRequestHandler = async (req: Request, res: Response): Promise<void> => {
     // let userSession: UserSession = req.userSession;
@@ -73,40 +75,27 @@ export const peopleMayKnowHandler = async (req: Request, res: Response): Promise
 }
 
 export const updateUserHandler = async (req: Request, res: Response): Promise<void> => {
-    let user_info = req.userSession!;
-    let { username, bio } = req.body;
+    const result = updateUserFormSchema.safeParse(req.body);
+    if (!result.success) {
+        const errors = z.treeifyError(result.error);
 
-    let user = await usersRepository.updateUser(user_info.user_id!, { username, bio });
+        res.status(400).json({
+            message: "Invalid body",
+            errors: {
+                username: errors.properties?.username?.errors || [],
+                bio: errors.properties?.bio?.errors || [],
+                profileImage: errors.properties?.profileImageId?.errors || [],
+                coverImage: errors.properties?.coverImageId?.errors || [],
+            },
+        });
+        return;
+    }
+
+    const userSession = req.userSession!;
+    await usersRepository.updateUser(userSession.user_id!, result.data);
+    const user = await usersRepository.getUser(userSession.user_id!);
 
     res.status(200).json({ status: 'success', message: 'user info updated successfuly!', data: user });
-}
-
-export const uploadUserProfileImageHandler = async (req: Request, res: Response) => {
-    try {
-        let file_path = './' + req.file?.path;
-        let user_info = req.userSession!;
-
-        let asset = await usersRepository.uploadProfileImage(user_info.user_id!, file_path);
-
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.status(200).json({ status: 'success', message: 'Uploaded successfuly!', data: asset });
-    } catch (error) {
-        res.status(200).json({ status: "error", error, message: "Something went wrong!" });
-    }
-}
-
-export const uploadUserCoverImageHandler = async (req: Request, res: Response) => {
-    try {
-        let file_path = './' + req.file?.path;
-        let user_info = req.userSession!;
-
-        let asset = await usersRepository.uploadCoverImage(user_info.user_id!, file_path);
-
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.status(200).json({ status: 'success', message: 'Uploaded successfuly!', data: asset });
-    } catch (error) {
-        res.status(200).json({ status: "error", error, message: "Something went wrong!" });
-    }
 }
 
 export const getCurrentUserHandler = async (req: Request, res: Response): Promise<void> => {

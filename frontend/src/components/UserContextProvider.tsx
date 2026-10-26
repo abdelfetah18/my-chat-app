@@ -8,6 +8,10 @@ interface UserContextProviderProps {
 export default function UserContextProvider({ children }: UserContextProviderProps) {
     const useUserValue = useUser();
 
+    if (useUserValue.isLoading) {
+        return "User is loading....";
+    }
+
     return (
         <UserContext.Provider value={useUserValue}>
             {children}

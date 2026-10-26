@@ -12,4 +12,5 @@ class DatabaseClient {
     delete(doc_id: string): Promise<void>;
     deleteByQuery<Params>(query: string, params: Params): Promise<void>;
     uploadAsset(data: Buffer, filename: string, doc_id: string, property_name: string): Promise<Asset>;
+    async uploadAssetNew(buffer: Buffer): Promise<Asset>;
 }

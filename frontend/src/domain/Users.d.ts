@@ -17,3 +17,10 @@ interface CreateUserForm {
     email: string;
     password: string;
 }
+
+interface UpdateUserForm {
+    username: string;
+    bio: string;
+    profileImageId?: string | undefined;
+    coverImageId?: string | undefined;
+}

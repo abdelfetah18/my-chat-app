@@ -1,4 +1,4 @@
-export const ASSET_PROPS = `{ url }`;
+export const ASSET_PROPS = `{ _id, url }`;
 export const USER_PROPS = `{ _id, "username": username.current, "profile_image": profile_image.asset->${ASSET_PROPS}, "cover_image": cover_image.asset->${ASSET_PROPS}, bio, _createdAt, "rooms": count(*[_type=="room_member" && user._ref==^._id]), "friends": count(*[_type=="friend" && (user._ref==^._id || inviter._ref==^._id) && state=="accept"]) }`;
 export const CHAT_PROPS = `{ _id, theme, _createdAt }`;
 export const MESSAGE_PROPS = `{ _id, "chat": chat->, "user": user->${USER_PROPS}, message_content, message_type, "message_image": message_image.asset->${ASSET_PROPS}, _createdAt }`;
