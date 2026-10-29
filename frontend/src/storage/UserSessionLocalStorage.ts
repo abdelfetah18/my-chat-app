@@ -16,14 +16,10 @@ export class UserSessionLocalStorage {
         let access_token = this.localStorage.getItem(ACCESS_TOKEN_KEY);
         let user_id = this.localStorage.getItem(USER_ID_KEY);
         
-        if(!access_token){
-            return new Error('No access_token found.');
-        }
-        
-        if(user_id){
-            return { access_token, user_id };
+        if (!access_token || !user_id) {
+            return new Error('No complete user session found.');
         }
 
-        return { access_token };
+        return { access_token, user_id };
     }
 };

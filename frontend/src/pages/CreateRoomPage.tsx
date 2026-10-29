@@ -173,7 +173,7 @@ function RoomApearance({ useRoom, profileImageInputRef }: RoomApearanceProps) {
             var reader = new FileReader();
 
             reader.onload = function (e) {
-                setRoom(state => ({ ...state, profile_image: { url: e.target!.result!.toString() } }));
+                setRoom(state => ({ ...state, profile_image: { _id: "preview", url: e.target!.result!.toString() } }));
             }
 
             reader.readAsDataURL(input.files[0]);

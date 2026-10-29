@@ -5,5 +5,6 @@ export default createContext<UseUserReturnValue>({
     user: { _id: "", username: "", bio: "" },
     isLoading: true,
     updateUser: async () => { },
-    uploadCoverImage: async () => { },
+    uploadCoverImage: async () => undefined,
+    uploadProfileImage: async () => undefined,
 });
