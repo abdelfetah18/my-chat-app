@@ -8,46 +8,42 @@ interface RoomProps {
 
 export default function Room({ room, onClick }: RoomProps) {
     return (
-        <div className="h-full flex flex-col items-center">
-            <div className="h-full flex flex-col w-full items-center rounded-lg">
-                <div className="w-full">
-                    <img alt="profile_image" className="object-cover w-full rounded-lg" src={room.profile_image != null ? room.profile_image.url + "?h=400&w=400&fit=crop&crop=center" : "/profile.png"} />
-                </div>
-                <div className="font-medium text-black text-base w-full mt-1">{room.name}</div>
-                <div className="text-gray-400 text-xs w-full">{room.bio}</div>
-                <div className="w-full flex items-center justify-between mt-3">
-                    <div className="text-black text-sm flex items-center gap-1">
-                        {room.is_public ? (<Icon icon={'lucide:globe'} />) : (<Icon icon={'lucide:globe-lock'} />)}
+        <article className="flex min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+            <div className="h-24 bg-gradient-to-r from-violet-100 to-sky-100 sm:h-28">
+                <img alt="" className="h-full w-full object-cover" src={room.cover_image?.url || "/cover.png"} />
+            </div>
+            <div className="flex flex-1 flex-col px-4 pb-4">
+                <img alt={`${room.name} profile`} className="relative z-10 -mt-8 h-16 w-16 rounded-2xl border-4 border-white bg-white object-cover shadow-sm" src={room.profile_image?.url ? `${room.profile_image.url}?h=400&w=400&fit=crop&crop=center` : "/profile.png"} />
+                <h2 className="mt-2 truncate text-base font-semibold text-slate-900" title={room.name}>{room.name}</h2>
+                <p className="mt-1 min-h-10 line-clamp-2 text-sm leading-5 text-slate-500">{room.bio || "No description"}</p>
+                <div className="mt-4 flex items-center justify-between gap-2 border-t border-slate-100 pt-3 text-xs text-slate-500">
+                    <span className="inline-flex items-center gap-1.5">
+                        <Icon icon={room.is_public ? "lucide:globe-2" : "lucide:lock-keyhole"} className="text-sm" />
                         {room.is_public ? "Public" : "Private"}
-                    </div>
-                    <div className="text-black text-sm flex items-center gap-1">
-                        <Icon icon={'lucide:users'} />{room.total_members} Members
-                    </div>
+                    </span>
+                    <span className="inline-flex items-center gap-1.5"><Icon icon="lucide:users-round" className="text-sm" />{room.total_members ?? 0} members</span>
                 </div>
-                <div className="grow"></div>
-                <div className="w-full mt-6">
-                    <SubmitButton key={crypto.randomUUID()} onClick={onClick} text={"JOIN"} className="bg-secondaryColor text-blue-50 text-sm w-full justify-center py-1 rounded-full text-center font-bold cursor-pointer active:scale-105 duration-300 hover:bg-primaryColor" />
+                <div className="mt-4">
+                    <SubmitButton onClick={onClick} text="Join room" className="flex w-full items-center justify-center rounded-xl bg-primaryColor px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90" />
                 </div>
             </div>
-        </div>
+        </article>
     );
 }
 
 export function RoomCardSkeleton() {
     return (
-        <div className="h-full flex flex-col items-center">
-            <div className="h-full flex flex-col gap-2 w-full items-center rounded-lg">
-                <div className="w-full bg-gray-200 rounded-lg animate-pulse h-40"></div>
-                <div className="font-medium text-gray-300 bg-gray-300 h-5 rounded-lg animate-pulse w-full mt-1">Room Name</div>
-                <div className="text-gray-200 text-xs w-full bg-gray-200 h-4 rounded-lg animate-pulse">Room Bio</div>
-                <div className="w-full flex items-center justify-between mt-3">
-                    <div className="bg-gray-200 text-gray-200 rounded-lg animate-pulse text-sm flex items-center gap-1 h-4 w-12"></div>
-                    <div className="bg-gray-200 text-gray-200 rounded-lg animate-pulse text-sm flex items-center gap-1 h-4 w-12"></div>
+        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
+            <div className="h-24 animate-pulse bg-slate-200 sm:h-28" />
+            <div className="px-4 pb-4">
+                <div className="-mt-8 h-16 w-16 animate-pulse rounded-2xl border-4 border-white bg-slate-300" />
+                <div className="mt-3 h-5 w-2/3 animate-pulse rounded bg-slate-200" />
+                <div className="mt-2 h-10 animate-pulse rounded bg-slate-100" />
+                <div className="mt-4 flex justify-between border-t border-slate-100 pt-3">
+                    <div className="h-4 w-16 animate-pulse rounded bg-slate-100" />
+                    <div className="h-4 w-24 animate-pulse rounded bg-slate-100" />
                 </div>
-                <div className="grow"></div>
-                <div className="w-full mt-6">
-                    <SubmitButtonSkeleton />
-                </div>
+                <div className="mt-4"><SubmitButtonSkeleton /></div>
             </div>
         </div>
     );
