@@ -27,24 +27,24 @@ export default function UploadImage({ onUploadImage, onRemoveImage }: UploadImag
     return (
         <div className="flex flex-col gap-2">
             <div className="text-gray-500 text-sm">We support PNGs, JPEGs and GIFs</div>
-            <div className="flex flex-row items-center gap-2">
-                <input ref={imageRef} type="file" accept="image/*" onChange={onImageChange} hidden />
+            <div className="flex flex-wrap items-center gap-2">
+                <input ref={imageRef} type="file" accept="image/*" onChange={onImageChange} aria-label="Choose an image" hidden />
                 {
                     isUploading ? (
-                        <div className="w-full bg-zinc-800 h-2 rounded-full">
-                            <div style={{ width: `${uploadProgressPercent}%` }} className="bg-primaryColor h-full rounded-full duration-300"></div>
-                            <div className="text-xs text-zinc-900 text-end">{uploadProgressPercent.toFixed(2)}%</div>
+                        <div className="w-full max-w-xs">
+                            <div role="progressbar" aria-label="Image upload progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={uploadProgressPercent} className="h-2 overflow-hidden rounded-full bg-slate-200">
+                                <div style={{ width: `${uploadProgressPercent}%` }} className="h-full rounded-full bg-primaryColor transition-[width] duration-300"></div>
+                            </div>
+                            <div className="mt-1 text-right text-xs text-slate-500">{uploadProgressPercent.toFixed(0)}% uploaded</div>
                         </div>
                     ) : (
                         <>
-                            <div onClick={() => imageRef.current?.click()} className="px-4 py-2 flex flex-row items-center justify-center gap-2 rounded-full cursor-pointer bg-zinc-900 text-sm">
-                                <Icon icon="lucide:camera" className="text-white text-sm" />
-                                <div className="text-white">Upload new photo</div>
-                            </div>
-                            <div onClick={onRemoveImage} className="px-4 py-2 flex flex-row items-center justify-center gap-2 rounded-full cursor-pointer bg-zinc-400 text-sm">
-                                <Icon icon="lucide:trash" className="text-white text-sm" />
-                                <div className="text-white">Remove</div>
-                            </div>
+                            <button type="button" onClick={() => imageRef.current?.click()} className="inline-flex items-center justify-center gap-2 rounded-full bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-700 focus:outline-none focus:ring-2 focus:ring-primaryColor/30">
+                                <Icon icon="lucide:camera" /> Upload new photo
+                            </button>
+                            <button type="button" onClick={onRemoveImage} className="inline-flex items-center justify-center gap-2 rounded-full border border-slate-200 px-4 py-2 text-sm font-medium text-slate-600 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primaryColor/30">
+                                <Icon icon="lucide:trash" /> Remove
+                            </button>
                         </>
                     )}
             </div>

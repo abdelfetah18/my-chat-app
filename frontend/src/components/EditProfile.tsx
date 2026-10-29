@@ -46,10 +46,19 @@ export default function EditProfile() {
     }
 
     const onSave = async () => {
+        if (!username.trim()) {
+            toastManager.alertError("Username must not be empty");
+            return;
+        }
         setIsLoading(true);
-        updateUser({ username, bio, profileImageId, coverImageId });
-        toastManager.alertSuccess("User Updated Successfully");
-        setIsLoading(false);
+        try {
+            await updateUser({ username: username.trim(), bio, profileImageId, coverImageId });
+            toastManager.alertSuccess("User updated successfully");
+        } catch {
+            toastManager.alertError("Could not update your profile. Please try again.");
+        } finally {
+            setIsLoading(false);
+        }
     }
 
     const onCancel = () => {
@@ -58,6 +67,7 @@ export default function EditProfile() {
         setProfileImageId(user.profile_image?._id);
         setCoverImageId(user.cover_image?._id);
         setProfileImageURL(user.profile_image?.url || "/profile.png");
+        setCoverImageURL(user.cover_image?.url || "/cover.png");
     }
 
     useEffect(() => {
@@ -74,84 +84,66 @@ export default function EditProfile() {
     }
 
     return (
-        <div className="w-full h-full flex flex-col gap-8">
-            <div className="w-full flex flex-col">
-                <div className="w-full text-lg font-medium text-gray-900">Personal Info</div>
-                <div className="text-gray-500 text-sm">Manage your personal information and profile details.</div>
+        <div className="w-full flex flex-col gap-6">
+            <div className="w-full flex flex-col border-b border-slate-100 pb-5">
+                <h2 className="w-full text-lg font-semibold text-slate-900">Personal info</h2>
+                <p className="mt-1 text-sm text-slate-500">Manage your profile photo and the details people see about you.</p>
             </div>
 
-            <div className="w-full h-px bg-zinc-300"></div>
-
-            <div className="w-full grow grid grid-cols-3 gap-y-8 gap-x-4">
-                <div className='w-full flex flex-col'>
-                    <div>Profile Image</div>
-                    <div className='text-sm text-zinc-500'>Upload a photo for your profile.</div>
-                </div>
-
-                <div className="w-full col-span-2 flex flex-row gap-8">
-                    <div className="w-16 h-16 object-cover rounded-full border border-zinc-300">
-                        <img className="h-full w-full rounded-full object-cover" src={profileImageURL || "/profile.png"} />
+            <div className="flex flex-col gap-6">
+                <section className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 sm:flex-row sm:items-center sm:p-5">
+                    <div className="flex min-w-0 flex-1 items-center gap-4">
+                        <img alt="Profile preview" className="h-16 w-16 shrink-0 rounded-full border border-slate-200 object-cover" src={profileImageURL || "/profile.png"} />
+                        <div>
+                            <h3 className="text-sm font-semibold text-slate-800">Profile image</h3>
+                            <p className="mt-1 text-sm text-slate-500">Upload a photo for your profile.</p>
+                        </div>
                     </div>
                     <UploadImage onUploadImage={onUploadProfileImage} onRemoveImage={onRemoveProfileImage} />
-                </div>
+                </section>
 
-                <div className='w-full flex flex-col'>
-                    <div>Cover Image</div>
-                    <div className='text-sm text-zinc-500'>Upload a photo for your cover.</div>
-                </div>
-
-                <div className="w-full col-span-2 flex flex-col gap-2">
-                    <div className="w-full aspect-4/1 object-cover rounded-lg overflow-hidden border border-zinc-300">
-                        <img className="h-full w-full object-cover" src={coverImageURL || "/cover.png"} />
+                <section className="flex flex-col gap-4 rounded-xl border border-slate-200 p-4 sm:p-5">
+                    <div>
+                        <h3 className="text-sm font-semibold text-slate-800">Cover image</h3>
+                        <p className="mt-1 text-sm text-slate-500">Upload a photo for your cover.</p>
                     </div>
-                    <UploadImage onUploadImage={onUploadCoverImage} onRemoveImage={onRemoveCoverImage} />
-                </div>
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                        <img alt="Cover preview" className="aspect-[4/1] w-full rounded-lg border border-slate-200 object-cover sm:max-w-md" src={coverImageURL || "/cover.png"} />
+                        <UploadImage onUploadImage={onUploadCoverImage} onRemoveImage={onRemoveCoverImage} />
+                    </div>
+                </section>
 
-                <div className='w-full flex flex-col'>
-                    <div>Username</div>
-                    <div className='text-sm text-zinc-500'>Choose a unique username.</div>
-                </div>
+                <section className="grid gap-5 rounded-xl border border-slate-200 p-4 sm:p-5">
+                    <label className="flex flex-col gap-2">
+                        <span className="text-sm font-semibold text-slate-800">Username</span>
+                        <span className="text-sm text-slate-500">Choose a unique username.</span>
+                        <input
+                            value={username}
+                            onChange={(ev) => setUsername(ev.target.value)}
+                            type="text"
+                            autoComplete="username"
+                            placeholder="Enter a username"
+                            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primaryColor focus:bg-white focus:ring-4 focus:ring-primaryColor/10" />
+                    </label>
 
-                <input
-                    value={username}
-                    onChange={(ev) => setUsername(ev.target.value)}
-                    type="text"
-                    placeholder="Enter a username"
-                    className="w-full h-fit col-span-2 px-4 py-2 rounded-xl border border-zinc-300" />
+                    <label className="flex flex-col gap-2">
+                        <span className="text-sm font-semibold text-slate-800">Bio</span>
+                        <span className="text-sm text-slate-500">Write a short introduction about yourself.</span>
+                        <textarea
+                            value={bio}
+                            onChange={(ev) => setBio(ev.target.value)}
+                            rows={4}
+                            placeholder="Enter a bio"
+                            className="w-full resize-y rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-sm text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-primaryColor focus:bg-white focus:ring-4 focus:ring-primaryColor/10" />
+                    </label>
+                </section>
+            </div>
 
-                <div className='w-full flex flex-col'>
-                    <div>Bio</div>
-                    <div className='text-sm text-zinc-500'>Write a short introduction about yourself.</div>
-                </div>
-
-                <textarea
-                    value={bio}
-                    onChange={(ev) => setBio(ev.target.value)}
-                    rows={3}
-                    placeholder="Enter a bio"
-                    className="w-full h-fit col-span-2 px-4 py-2 rounded-xl border border-zinc-300" />
-            </div >
-
-            <div className="w-full h-px bg-zinc-300"></div>
-
-            <div className="w-full flex items-center justify-end gap-2">
-                <div
-                    onClick={onCancel}
-                    className="text-sm rounded-full w-40 text-center py-2 font-semibold select-none cursor-pointer active:scale-105 duration-300 border"
-                    style={{
-                        borderColor: !isDraft ? "#eee" : "var(--color-primaryColor)",
-                        color: !isDraft ? "#ccc" : "var(--color-primaryColor)",
-                    }}
-                >Cancel</div>
-                <div
-                    onClick={isDraft ? onSave : undefined}
-                    className="text-sm rounded-full w-40 text-center py-2 border border-primaryColor text-white font-semibold select-none cursor-pointer active:scale-105 duration-300 hover:bg-secondaryColor"
-                    style={{
-                        backgroundColor: !isDraft ? "#eee" : "var(--color-primaryColor)",
-                        borderColor: !isDraft ? "#eee" : "var(--color-primaryColor)",
-                        color: !isDraft ? "#ccc" : "#fff",
-                    }}
-                >Save changes</div>
+            <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-100 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+                <button type="button" disabled={!isDraft || isLoading} onClick={onCancel} className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">Cancel</button>
+                <button type="button" disabled={!isDraft || isLoading} onClick={onSave} className="rounded-full bg-primaryColor px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primaryColor/30 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400">
+                    {isLoading ? "Saving…" : "Save changes"}
+                </button>
             </div>
         </div >
     )
