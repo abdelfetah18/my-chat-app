@@ -1,5 +1,5 @@
 import { useContext } from "react";
-import CardBox from '../components/CardBox';
+import CardBox from "../components/CardBox";
 import { Icon } from "@iconify/react";
 import { Link } from "react-router";
 import UserContext from "../contexts/UserContext";
@@ -12,34 +12,45 @@ export default function HomePage() {
         return <HomePageSkeleton />;
     }
 
+    const joinedDate = user._createdAt
+        ? new Date(user._createdAt).toLocaleDateString(undefined, { month: "short", year: "numeric" })
+        : "—";
+
     return (
-        <div className='w-full flex flex-col items-center overflow-auto p-4'>
-            <div className="w-full flex flex-col items-center grow overflow-auto">
-                <div className="bg-gray-50 rounded-3xl w-full flex flex-col items-center">
-                    <div className="relative w-full rounded-t-3xl bg-gray-200">
-                        <div className="relative w-full aspect-4/1 object-cover rounded-t-3xl from-zinc-900 to-zinc-400 bg-linear-to-t">
-                            {user.cover_image && (<img alt="cover_image" className="w-full aspect-4/1 object-cover rounded-t-3xl" src={user.cover_image?.url || "/cover.png"} />)}
+        <main className="h-full w-full overflow-auto p-4 sm:p-6">
+            <section className="mx-auto w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+                <div className="relative h-36 bg-gradient-to-r from-violet-200 via-indigo-100 to-sky-100 sm:h-48 lg:h-56">
+                    <img alt="" className="absolute inset-0 h-full w-full object-cover" src={user.cover_image?.url || "/cover.png"} />
+                </div>
+
+                <div className="px-5 pb-6 sm:px-8">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                        <img
+                            alt={`${user.username}'s profile`}
+                            className="relative z-10 -mt-12 h-24 w-24 rounded-2xl border-4 border-white bg-white object-cover shadow-md sm:-mt-14 sm:h-28 sm:w-28 sm:rounded-3xl"
+                            src={user.profile_image?.url || "/profile.png"}
+                        />
+                        <div className="min-w-0 flex-1 sm:pb-1">
+                            <h1 className="truncate text-2xl font-semibold text-slate-900">{user.username}</h1>
+                            <p className="mt-1 whitespace-pre-wrap text-sm leading-6 text-slate-500">{user.bio || "No bio added yet."}</p>
                         </div>
-                    </div>
-                    <div className="-mt-28 z-1 w-full flex flex-col items-center">
-                        <div className="relative h-40 w-40 rounded-full bg-gray-100 border-gray-50 border-4">
-                            <img alt="profile_image" className="object-cover w-full h-full rounded-full" src={user.profile_image?.url || '/profile.png'} />
+                        <div className="flex flex-wrap gap-2 sm:pb-1">
+                            <Link to="/chat" className="inline-flex items-center justify-center gap-2 rounded-xl bg-primaryColor px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primaryColor/30">
+                                <Icon icon="lucide:message-circle-more" /> Chat
+                            </Link>
+                            <Link to="/settings" className="inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primaryColor/30">
+                                <Icon icon="lucide:user-pen" /> Edit profile
+                            </Link>
                         </div>
-                        <div className="text-xl text-black font-semibold my-2">{user.username}</div>
-                        <div className="text-sm text-gray-400">{user.bio}</div>
-                    </div>
-                    <div className="w-full flex flex-row gap-2 items-center justify-center my-4">
-                        <Link to={"/chat"} className="w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300"><Icon icon='lucide:message-circle-more' className="mr-2" /> Chat</Link>
-                        <Link to={"/settings"} className="w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300"><Icon icon='lucide:user-pen' className="mr-2" /> Edit Profile</Link>
                     </div>
 
-                    <div className='w-full flex flex-row items-center my-8'>
-                        <CardBox icon={'lucide:messages-square'} title={"Rooms"} value={user.rooms!.toString()} textColor='#999' iconColor='#999' />
-                        <CardBox icon={'lucide:users'} title={"Friends"} value={user.friends!.toString()} textColor='#999' iconColor='#999' />
-                        <CardBox icon={'lucide:calendar'} title={"Joined at"} value={(new Date(user._createdAt!)).toLocaleDateString('en-us')} textColor='#999' iconColor='#999' />
+                    <div className="mt-7 grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-3">
+                        <CardBox icon="lucide:messages-square" title="Rooms" value={(user.rooms ?? 0).toString()} />
+                        <CardBox icon="lucide:users" title="Friends" value={(user.friends ?? 0).toString()} />
+                        <CardBox icon="lucide:calendar-days" title="Joined" value={joinedDate} />
                     </div>
                 </div>
-            </div>
-        </div >
-    )
+            </section>
+        </main>
+    );
 }

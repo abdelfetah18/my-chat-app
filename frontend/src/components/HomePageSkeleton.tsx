@@ -1,36 +1,25 @@
 export default function HomePageSkeleton() {
     return (
-        <div className='w-full h-full flex flex-col items-center overflow-auto p-4'>
-            <div className="w-full flex flex-col items-center grow overflow-auto">
-                <div className="bg-gray-50 rounded-3xl w-full h-full flex flex-col items-center">
-                    <div className="relative w-full rounded-t-3xl bg-gray-200">
-                        <div className="relative w-full aspect-4/1 object-cover rounded-t-3xl from-zinc-900 to-zinc-400 bg-linear-to-t animate-pulse">
-                            <div className="absolute right-2 bottom-2 w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300 z-50">
-                                <span className="w-6 h-6 bg-gray-300 rounded"></span>
-                                <span className="w-40 h-6 bg-gray-300 rounded ml-2"></span>
-                            </div>
+        <main className="h-full w-full overflow-auto p-4 sm:p-6" aria-label="Loading profile">
+            <div className="mx-auto w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+                <div className="h-36 animate-pulse bg-slate-200 sm:h-48 lg:h-56" />
+                <div className="px-5 pb-6 sm:px-8">
+                    <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
+                        <div className="relative z-10 -mt-12 h-24 w-24 animate-pulse rounded-2xl border-4 border-white bg-slate-200 shadow-md sm:-mt-14 sm:h-28 sm:w-28 sm:rounded-3xl" />
+                        <div className="flex-1 space-y-3 sm:pb-2">
+                            <div className="h-6 w-40 animate-pulse rounded bg-slate-200" />
+                            <div className="h-4 w-3/4 animate-pulse rounded bg-slate-100" />
+                        </div>
+                        <div className="flex gap-2 sm:pb-1">
+                            <div className="h-10 w-24 animate-pulse rounded-xl bg-slate-200" />
+                            <div className="h-10 w-32 animate-pulse rounded-xl bg-slate-100" />
                         </div>
                     </div>
-                    <div className="-mt-28 z-1 w-full flex flex-col items-center">
-                        <div className="relative h-40 w-40 rounded-full bg-gray-100 border-gray-50 border-4">
-                            <img alt="profile_image" className="object-cover w-full h-full rounded-full" src={'/profile.png'} />
-                        </div>
-                        <div className="text-xl text-zinc-300 font-semibold my-2 bg-zinc-300 rounded animate-pulse">{"user.username"}</div>
-                        <div className="text-sm text-zinc-300 bg-zinc-300 rounded animate-pulse">{"user.bio"}</div>
-                    </div>
-                    <div className="w-full flex flex-row gap-2 items-center justify-center my-4">
-                        <div className="w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300 animate-pulse">
-                            <span className="w-6 h-6 bg-gray-300 rounded"></span>
-                            <span className="w-16 h-6 bg-gray-300 rounded ml-2"></span>
-                        </div>
-                        <div className="w-fit justify-center flex items-center px-8 py-2 rounded-lg font-medium bg-gray-200 text-gray-600 hover:bg-primaryColor hover:text-white cursor-pointer duration-300 animate-pulse">
-                            <span className="w-6 h-6 bg-gray-300 rounded"></span>
-                            <span className="w-20 h-6 bg-gray-300 rounded ml-2"></span>
-                        </div>
+                    <div className="mt-7 grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-3">
+                        {[0, 1, 2].map(item => <div key={item} className="h-[72px] animate-pulse rounded-2xl border border-slate-100 bg-slate-50" />)}
                     </div>
                 </div>
             </div>
-        </div >
-    )
-
+        </main>
+    );
 }
