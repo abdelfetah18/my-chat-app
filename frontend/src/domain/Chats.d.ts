@@ -1,7 +1,8 @@
 interface ChatTarget {
     _id: string;
     name: string;
-    profile_image?: string;
+    username?: string;
+    profile_image?: Asset;
 }
 
 interface Chat {

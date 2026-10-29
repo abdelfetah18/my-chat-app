@@ -10,7 +10,7 @@ export async function getRecentChats(): Promise<ChatsRestResponse<Chat[]>> {
 }
 
 export async function searchChats(query: string): Promise<ChatsRestResponse<Chat[]>> {
-    return await axios.get(`/api/v1/chat/search?q=${query}`);
+    return await axios.get(`/api/v1/chat/search?q=${encodeURIComponent(query)}`);
 }
 
 export async function getChatById(chat_id: string, offset: number): Promise<ChatsRestResponse<Chat>> {

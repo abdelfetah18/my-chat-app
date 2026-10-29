@@ -1,7 +1,11 @@
+import { Icon } from "@iconify/react";
+
 export default function ChatPage() {
     return (
-        <div className='w-2/3 m-2 flex flex-col items-center justify-center'>
-            <div className='text-gray-500'>{"Please choose a chat to view its details"}</div>
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col items-center justify-center rounded-3xl border border-slate-200/80 bg-white p-6 text-center shadow-sm">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-violet-50 text-2xl text-violet-500"><Icon icon="lucide:messages-square" /></div>
+            <h2 className="mt-4 text-base font-semibold text-slate-800">Select a conversation</h2>
+            <p className="mt-1 max-w-xs text-sm text-slate-500">Choose a chat from your messages to continue the conversation.</p>
         </div>
     )
 }

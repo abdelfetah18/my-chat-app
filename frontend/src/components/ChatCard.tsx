@@ -3,51 +3,38 @@ import UserSessionContext from "../contexts/UserSessionContext";
 import moment from "moment";
 import { Link, useParams } from "react-router";
 
-interface ChatCardProps {
-    chat: Chat;
-};
+interface ChatCardProps { chat: Chat; }
 
 export default function ChatCard({ chat }: ChatCardProps) {
     const params = useParams();
     const userSession = useContext(UserSessionContext);
+    const target = chat.target;
+    let lastMessage = 'No messages yet';
 
-    function getLastMessage() {
-        if (!chat.last_message)
-            return "";
-        // @ts-ignore
-        return chat.last_message.user._id == userSession.user_id ? 'you: ' + (chat.last_message.message_type === "text" ? chat.last_message.message_content : 'send a ' + chat.last_message.message_type) : chat.last_message.user.username + ": " + (chat.last_message.message_type === "text" ? chat.last_message.message_content : 'send a ' + chat.last_message.message_type);
+    if (chat.last_message) {
+        const message = chat.last_message;
+        const senderId = '_id' in message.user ? message.user._id : message.user._ref;
+        const sender = message.user as User;
+        const preview = message.message_type === 'text' ? message.message_content : 'Photo';
+        lastMessage = `${senderId === userSession.user_id ? 'You' : sender.username || target.username || target.name}: ${preview}`;
     }
 
-    function textOverflow(text: string) {
-        const TEXT_MAX_LEN = 24;
-        if (text.length > TEXT_MAX_LEN) {
-            return text.slice(0, TEXT_MAX_LEN) + "...";
-        }
-        return text;
-    }
+    const timestamp = chat.last_message?._createdAt || chat._createdAt;
+    const targetName = target.username || target.name || 'Conversation';
 
     return (
-        <Link to={`/chat/${chat._id}`} className={'w-full hover:bg-gray-100 cursor-pointer py-3' + (params.chat_id == chat._id ? " bg-gray-300/30" : "")}>
-            <div className="w-11/12 flex flex-row items-center mx-auto">
-                <div className='w-14'>
-                    {/* @ts-ignore */}
-                    <img alt="profile_image" className='object-cover w-14 h-14 rounded-full border-white border-[3px]' src={chat.target.profile_image != null ? chat.target.profile_image.url : '/profile.png'} />
+        <Link to={`/chat/${chat._id}`} aria-current={params.chat_id === chat._id ? 'page' : undefined} className={`flex w-60 shrink-0 items-center gap-3 rounded-2xl border px-3 py-3 transition lg:w-full ${params.chat_id === chat._id ? 'border-violet-100 bg-violet-50' : 'border-transparent hover:bg-slate-50'}`}>
+            <div className="relative shrink-0">
+                <img alt="" className="h-12 w-12 rounded-full object-cover" src={target.profile_image?.url || '/profile.png'} />
+                {params.chat_id === chat._id && <span className="absolute -bottom-0.5 -right-0.5 h-3 w-3 rounded-full border-2 border-white bg-violet-500" />}
+            </div>
+            <div className="min-w-0 flex-1">
+                <div className="flex min-w-0 items-center justify-between gap-2">
+                    <div className="truncate text-sm font-semibold text-slate-800">{targetName}</div>
+                    {timestamp && <time className="shrink-0 text-[10px] text-slate-400" dateTime={timestamp}>{moment(timestamp).fromNow(true)}</time>}
                 </div>
-                <div className='flex flex-col grow relative'>
-                    <div className='absolute top-0 right-0 text-xs text-gray-400'>{moment(chat.last_message ? chat.last_message._createdAt : chat._createdAt).fromNow()}</div>
-                    <div className='flex flex-row w-full'>
-                        <div className='flex flex-col w-11/12 px-2'>
-                            {/* @ts-ignore */}
-                            <div className='text-base text-black'>{chat.target.username || chat.target.name}</div>
-                            <div className='text-xs font-medium text-gray-400 w-full whitespace-nowrap overflow-hidden'>{textOverflow(getLastMessage())}</div>
-                        </div>
-                        {/* TODO: unread messages counter, not available because unread state is not implemented! */}
-                        <div className='hidden items-center justify-center w-1/12'>
-                            <div className='bg-[#fd476f] rounded-full h-4 w-4 text-center text-xs text-white'>5</div>
-                        </div>
-                    </div>
-                </div>
+                <div className="mt-1 truncate text-xs text-slate-500">{lastMessage}</div>
             </div>
         </Link>
-    )
+    );
 }
