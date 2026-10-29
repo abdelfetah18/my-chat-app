@@ -2,6 +2,7 @@ import { AnimatePresence, type Variants, motion } from "framer-motion";
 import { type useModalReturn } from "../hooks/useModal";
 import { ModalContext } from "../contexts/ModalContext";
 import { Icon } from "@iconify/react";
+import { createPortal } from "react-dom";
 
 interface ModalProps {
     children: React.ReactNode;
@@ -18,40 +19,37 @@ export default function Modal({ children, useModal, animationName = 'CenterScale
 
     return (
         <ModalContext.Provider value={useModal}>
-            <AnimatePresence>
-                {
-                    isOpen && (
+            {createPortal(
+                <AnimatePresence>
+                    {isOpen && (
                         <motion.div
                             variants={animations[animationName]}
                             initial="close"
                             animate="open"
                             exit="close"
-                            className="w-full h-screen bg-black/40 backdrop-blur-sm overflow-auto flex flex-col items-center justify-center absolute top-0 left-0 z-50"
+                            className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-auto bg-black/40 p-3 backdrop-blur-sm sm:p-6"
                         >
-                            <div className="w-5/6 h-5/6 flex flex-col bg-white overflow-auto rounded-lg">
-                                <div className="w-full flex items-center flex-nowrap justify-between p-4">
-                                    <div className="flex flex-col">
-                                        {
-                                            title && title.length > 0 && (
-                                                <>
-                                                    <div className="text-xl font-semibold text-black">{title}</div>
-                                                    <div className="text-sm text-zinc-500">{description}</div>
-                                                </>
-                                            )
-                                        }
+                            <div className="flex h-[min(88vh,900px)] w-[min(94vw,1200px)] flex-col overflow-auto rounded-2xl bg-white shadow-2xl">
+                                <div className="flex w-full shrink-0 items-center justify-between gap-4 border-b border-slate-100 p-4 sm:px-6">
+                                    <div className="flex min-w-0 flex-col">
+                                        {title && title.length > 0 && <>
+                                            <div className="text-xl font-semibold text-slate-900">{title}</div>
+                                            <div className="text-sm text-slate-500">{description}</div>
+                                        </>}
                                     </div>
-                                    <div onClick={() => close()} className="text-2xl bg-primaryColor rounded-full p-1 cursor-pointer hover:bg-secondaryColor active:scale-110 duration-300 text-white">
-                                        <Icon icon={'lucide:x'} />
-                                    </div>
+                                    <button aria-label="Close dialog" onClick={() => close()} className="shrink-0 rounded-full bg-slate-100 p-2 text-slate-600 transition hover:bg-slate-200">
+                                        <Icon icon="lucide:x" />
+                                    </button>
                                 </div>
-                                <div className="w-full flex-grow flex flex-col items-center py-8 overflow-auto">
+                                <div className="flex w-full flex-1 flex-col overflow-auto p-3 sm:p-6">
                                     {children}
                                 </div>
                             </div>
                         </motion.div>
-                    )
-                }
-            </AnimatePresence>
+                    )}
+                </AnimatePresence>,
+                document.body,
+            )}
         </ModalContext.Provider>
     )
 }
@@ -64,32 +62,24 @@ const animations: AnimationNamesMap = {
     EdgeScaleFadeIn: {
         open: {
             opacity: 1,
-            width: "100%",
-            height: "100%",
+            scale: 1,
             transition: { duration: 0.3, ease: "easeInOut" },
         },
         close: {
             opacity: 0,
-            width: 0,
-            height: 0,
+            scale: 0.97,
             transition: { duration: 0.3, ease: "easeInOut" },
         }
     },
     CenterScaleFadeIn: {
         open: {
             opacity: 1,
-            width: "100%",
-            height: "100%",
-            left: 0,
-            top: 0,
+            scale: 1,
             transition: { duration: 0.3, ease: "easeOut" },
         },
         close: {
             opacity: 0,
-            width: "60%",
-            height: "60%",
-            left: "20%",
-            top: "20%",
+            scale: 0.96,
             transition: { duration: 0.3, ease: "easeOut" },
         }
     },
