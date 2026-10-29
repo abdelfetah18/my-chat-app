@@ -1,16 +1,23 @@
 import SubmitButton, { type SubmitButtonResult } from "./SubmitButton";
 import useFriendRequests from "../hooks/useFriendRequests";
+import { Icon } from "@iconify/react";
 
 export default function ExploreFriendRequests() {
     const { friendRequests, acceptFriend, rejectFriend } = useFriendRequests();
 
     if (friendRequests.length == 0)
-        return <></>
+        return (
+            <div className="flex min-h-56 flex-col items-center justify-center px-4 py-10 text-center">
+                <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-violet-50 text-xl text-primaryColor"><Icon icon="lucide:user-round-check" /></span>
+                <h3 className="mt-4 text-sm font-semibold text-slate-800">You’re all caught up</h3>
+                <p className="mt-1 max-w-xs text-sm text-slate-500">New friend requests will show up here.</p>
+            </div>
+        );
 
     return (
-        <div className="w-full grid grid-cols-4 gap-6">
+        <div className="w-full grid grid-cols-1 gap-4 sm:grid-cols-2">
             {
-                friendRequests.map((friendRequest: Friend, index: number) => <FriendRequest key={index} acceptFriend={acceptFriend} rejectFriend={rejectFriend} friend_request={friendRequest} />)
+                friendRequests.map((friendRequest: Friend) => <FriendRequest key={friendRequest._id} acceptFriend={acceptFriend} rejectFriend={rejectFriend} friend_request={friendRequest} />)
             }
         </div>
     )
@@ -34,19 +41,18 @@ const FriendRequest = function ({ friend_request, acceptFriend, rejectFriend }: 
     }
 
     return (
-        <div className="w-full flex flex-col items-center">
-            <div className="w-full flex flex-col bg-gray-100 border rounded-lg">
-                <div className="w-full bg-gray-100 rounded-t-lg">
-                    {/* @ts-ignore */}
-                    <img alt="profile_image" className="w-full h-full rounded-t-lg" src={friend_request.inviter?.profile_image ? friend_request.inviter.profile_image.url + "?h=400&w=400&fit=crop&crop=center" : "/profile.png"} />
-                </div>
+        <article className="flex min-w-0 items-center gap-3 rounded-xl border border-slate-200 p-3 transition hover:border-slate-300 hover:shadow-sm">
+            {/* @ts-ignore */}
+            <img alt="" className="h-12 w-12 shrink-0 rounded-full object-cover" src={friend_request.inviter?.profile_image ? friend_request.inviter.profile_image.url + "?h=400&w=400&fit=crop&crop=center" : "/profile.png"} />
+            <div className="min-w-0 flex-1">
                 {/* @ts-ignore */}
-                <div className="text-base px-2">{friend_request.inviter.username}</div>
-                <div className="w-full px-1 my-2">
-                    <SubmitButton key={crypto.randomUUID()} onClick={accept} text={"Accept"} className="flex items-center rounded-lg border border-primaryColor bg-primaryColor text-white py-1 text-sm w-full justify-center cursor-pointer active:scale-105 duration-300 hover:bg-secondaryColor hover:border-secondaryColor" />
-                    <SubmitButton key={crypto.randomUUID()} onClick={reject} text={"Reject"} className="flex items-center rounded-lg w-full justify-center text-sm border border-primaryColor text-primaryColor py-1 mt-1 cursor-pointer active:scale-105 duration-300 hover:bg-secondaryColor hover:border-secondaryColor hover:text-white" />
+                <div className="truncate text-sm font-semibold text-slate-900">{friend_request.inviter?.username}</div>
+                <div className="mt-0.5 text-xs text-slate-500">Sent you a friend request</div>
+                <div className="mt-3 flex gap-2">
+                    <SubmitButton onClick={accept} text={"Accept"} className="flex items-center rounded-full border border-primaryColor bg-primaryColor px-4 py-1.5 text-sm font-medium text-white justify-center cursor-pointer transition hover:opacity-90" />
+                    <SubmitButton onClick={reject} text={"Decline"} className="flex items-center rounded-full border border-slate-200 px-4 py-1.5 text-sm font-medium text-slate-600 justify-center cursor-pointer transition hover:bg-slate-50" />
                 </div>
             </div>
-        </div>
+        </article>
     )
 }
