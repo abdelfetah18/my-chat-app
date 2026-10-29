@@ -20,6 +20,10 @@ export default class DBClient implements DatabaseClient {
         return await this.client.create(_doc);
     }
 
+    async createIfNotExists<Doc extends AttributeSet>(_type: string, id: string, doc: Doc): Promise<Doc> {
+        return await this.client.createIfNotExists({ _id: id, _type, ...doc } as SanityDocumentStub<Doc> & { _id: string });
+    }
+
     async delete(doc_id: string): Promise<void> {
         await this.client.delete(doc_id);
     }

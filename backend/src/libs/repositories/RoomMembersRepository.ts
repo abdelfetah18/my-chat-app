@@ -9,7 +9,20 @@ export default class RoomMembersRepository implements RoomMembers {
     }
 
     async addMember(room_id: string, user_id: string, role: RoomMemberRole): Promise<RoomMember> {
-        return await this.client.add<RoomMember>("room_member", { room: { _type: "reference", _ref: room_id }, user: { _type: "reference", _ref: user_id }, role });
+        // Preserve legacy memberships, then use a deterministic ID so concurrent
+        // invite visits converge on one Sanity document without a read/write race.
+        const existing = await this.client.get<{ room_id: string; user_id: string }, RoomMember>(
+            `*[_type=="room_member" && room._ref==$room_id && user._ref==$user_id][0]`,
+            { room_id, user_id },
+        );
+        if (existing) return existing;
+
+        const id = `room_member-${room_id}-${user_id}`;
+        return await this.client.createIfNotExists<RoomMember>("room_member", id, {
+            room: { _type: "reference", _ref: room_id },
+            user: { _type: "reference", _ref: user_id },
+            role,
+        });
     }
 
     async removeMember(room_id: string, user_id: string): Promise<void> {

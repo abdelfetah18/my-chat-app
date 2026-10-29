@@ -7,7 +7,6 @@ interface Room {
     bio: string;
     is_public: boolean;
     admin?: User | RefDocument;
-    password?: string;
     _createdAt?: string | Date;
     total_members?: number;
 }

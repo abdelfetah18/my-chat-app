@@ -1,5 +1,6 @@
 import { type Response, type Request } from "express";
-import { chatMembersRepository, chatsRepository, roomMembersRepository, roomsRepository } from "../repository.js";
+import { randomBytes } from "crypto";
+import { chatMembersRepository, chatsRepository, roomInvitesRepository, roomMembersRepository, roomsRepository } from "../repository.js";
 
 export const createRoomHandler = async (req: Request, res: Response): Promise<void> => {
     const userSession: UserSession = req.userSession!;
@@ -34,6 +35,7 @@ export const deleteRoomHandler = async (req: Request, res: Response): Promise<vo
 
     // Delete room members
     await roomMembersRepository.deleteRoomMembers(roomId);
+    await roomInvitesRepository.deleteRoomInvites(roomId);
 
     // Delete chat messages
     await chatsRepository.deleteMessages(chat._id!);
@@ -68,10 +70,63 @@ export const joinRoomHandler = async (req: Request, res: Response): Promise<void
         return;
     }
 
+    if (!room.is_public) {
+        res.status(403).json({ status: 'error', message: 'Private rooms require an invite link' });
+        return;
+    }
+
     let chat_member = await chatMembersRepository.addChatMember((room.chat as Chat)._id!, userSession.user_id!);
     let member = await roomMembersRepository.addMember(roomId, userSession.user_id!, "member");
 
     res.status(200).json({ status: 'success', message: 'Request sent successfuly', data: { room, member, chat_member } });
+}
+
+export const createRoomInviteHandler = async (req: Request, res: Response): Promise<void> => {
+    const userSession = req.userSession!;
+    const room = await roomsRepository.getRoom(req.params.room_id as string);
+    if (!room) { res.status(404).json({ status: 'error', message: 'Room not found' }); return; }
+    if ((room.admin as User)._id !== userSession.user_id) { res.status(403).json({ status: 'error', message: 'Only the room admin can create invite links' }); return; }
+    const invite_token = randomBytes(32).toString('hex');
+    const expires_at = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+    await roomInvitesRepository.createInvite(room._id!, userSession.user_id!, invite_token, expires_at);
+    res.status(200).json({ status: 'success', data: { invite_token, expires_at } });
+}
+
+export const getRoomInvitesHandler = async (req: Request, res: Response): Promise<void> => {
+    const room = await roomsRepository.getRoom(req.params.room_id as string);
+    if (!room) { res.status(404).json({ status: 'error', message: 'Room not found' }); return; }
+    if ((room.admin as User)._id !== req.userSession!.user_id) { res.status(403).json({ status: 'error', message: 'Only the room admin can manage invite links' }); return; }
+    const invites = await roomInvitesRepository.getRoomInvites(room._id!);
+    res.status(200).json({ status: 'success', data: invites });
+}
+
+export const revokeRoomInviteHandler = async (req: Request, res: Response): Promise<void> => {
+    const room = await roomsRepository.getRoom(req.params.room_id as string);
+    if (!room) { res.status(404).json({ status: 'error', message: 'Room not found' }); return; }
+    if ((room.admin as User)._id !== req.userSession!.user_id) { res.status(403).json({ status: 'error', message: 'Only the room admin can manage invite links' }); return; }
+    await roomInvitesRepository.revokeInvite(room._id!, req.params.invite_id as string);
+    res.status(200).json({ status: 'success', message: 'Invite link revoked' });
+}
+
+export const joinRoomByInviteHandler = async (req: Request, res: Response): Promise<void> => {
+    const userSession = req.userSession!;
+    const invite = await roomInvitesRepository.getValidInvite(req.body.invite_token as string, new Date().toISOString());
+    const room = invite?.room as Room | undefined;
+    if (!room) { res.status(404).json({ status: 'error', message: 'Invite link is invalid or expired' }); return; }
+
+    // Room admins are already members by definition. Do not run the join writes
+    // when an admin opens their own invite link.
+    if ((room.admin as User)?._id === userSession.user_id) {
+        res.status(200).json({ status: 'success', data: { room, already_member: true } });
+        return;
+    }
+
+    const chat = room.chat as Chat;
+    const [chat_member, member] = await Promise.all([
+        chatMembersRepository.addChatMember(chat._id!, userSession.user_id!),
+        roomMembersRepository.addMember(room._id!, userSession.user_id!, 'member'),
+    ]);
+    res.status(200).json({ status: 'success', data: { room, member, chat_member } });
 }
 
 export const leaveRoomHandler = async (req: Request, res: Response): Promise<void> => {

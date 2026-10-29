@@ -120,14 +120,7 @@ export default function EditRoom({ roomId }: EditRoomProps) {
                         <option value="private">Private</option>
                     </select>
                 </div>
-                {
-                    !room.is_public && (
-                        <div className='w-full flex flex-col gap-2'>
-                            <div className='text-black'>Password</div>
-                            <input value={room.is_public ? "" : room.password} onChange={(ev) => setRoom(state => ({ ...state, password: ev.target.value }))} className={`w-full bg-gray-100 rounded-full py-2 px-4 outline-none ${room.is_public ? "opacity-80 placeholder:text-gray-300" : ""}`} type='password' placeholder={room.is_public ? "Public Rooms Don't have a Password" : "Enter Password"} disabled={room.is_public} />
-                        </div>
-                    )
-                }
+                {!room.is_public && <div className="text-sm text-zinc-500">Private rooms can only be joined through an invite link.</div>}
             </div>
             <div className='w-full flex flex-col items-end mt-8'>
                 <div className="flex flex-row items-center gap-2">

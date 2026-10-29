@@ -13,7 +13,7 @@ export default class RoomsRepository implements Rooms {
     async getExploreRooms(user_id: string): Promise<Room[]> {
         // Rooms that user is not in yet
         try {
-            return await this.client.get<{ user_id: string }, Room[]>(`*[_type=="room" && !(_id in *[_type=="room_member" && user._ref == $user_id].room._ref)]${ROOM_PROPS}`, { user_id });
+            return await this.client.get<{ user_id: string }, Room[]>(`*[_type=="room" && is_public == true && !(_id in *[_type=="room_member" && user._ref == $user_id].room._ref)]${ROOM_PROPS}`, { user_id });
         } catch (err) {
             return [];
         }

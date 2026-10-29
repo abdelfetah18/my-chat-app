@@ -36,12 +36,6 @@ export default function CreateRoomPage() {
             }
         }
 
-        if (currentStepIndex == 2) {
-            if (!room.is_public && room.password?.length == 0) {
-                toastManager.alertError("Private rooms must have a password");
-                return false;
-            }
-        }
         return true;
     }
 
@@ -230,18 +224,6 @@ function RoomVisibility({ useRoom }: RoomVisibilityProps) {
                 <option value="public">Public</option>
                 <option value="private">Private</option>
             </select>
-            {!room.is_public && (
-                <>
-                    <div className='w-full flex flex-col'>
-                        <div>Password</div>
-                        <div className='text-sm text-zinc-500'>A required code that users must enter to access the room.</div>
-                    </div>
-                    <div className='col-span-2 w-full flex flex-col gap-2'>
-                        <div className='text-sm w-full'>Password:</div>
-                        <input value={room.is_public ? "" : room.password} onChange={(ev) => setRoom(state => ({ ...state, password: ev.target.value }))} className={`w-full bg-gray-100 rounded-full py-2 px-4 text-sm outline-none ${room.is_public ? "opacity-80 placeholder:text-gray-300" : ""}`} type='password' placeholder={room.is_public ? "Public Rooms Don't have a Password" : "Enter Password"} disabled={room.is_public} />
-                    </div>
-                </>
-            )}
         </div>
     )
 }
@@ -271,9 +253,6 @@ function RoomReview({ room }: RoomReviewProps) {
                     {room.is_public ? "Public" : "Private"}
                 </div>
                 <div className='flex flex-col'>
-                    {
-                        !room.is_public && (<div className='text-sm'>Password: {room.password}</div>)
-                    }
                 </div>
             </div>
         </div>
@@ -290,6 +269,6 @@ interface Step {
 const steps: Step[] = [
     { title: "Enter Room Details", description: "Provide the name and a short description for your room to help others understand its purpose.", slug: "Room Details" },
     { title: "Customize Room Appearance", description: "Upload a profile image and a cover image to give your room a unique look and feel.", slug: "Room Appearance" },
-    { title: "Set Room Visibility", description: "Choose whether to make your room public or private. You can set a password for private rooms.", slug: "Room Visibility" },
+    { title: "Set Room Visibility", description: "Choose whether your room is public or private. Admins can create invite links in room settings.", slug: "Room Visibility" },
     { title: "Review and Create Room", description: "Review all the information you've entered. When you're ready, click 'Create Room' to finalize the setup.", slug: "Review and Create" },
 ];

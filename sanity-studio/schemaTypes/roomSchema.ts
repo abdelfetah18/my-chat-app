@@ -38,10 +38,5 @@ export default defineType({
             title: "is_public",
             type: "boolean"
         },
-        {
-            name: "password",
-            title: "password",
-            type: "string"
-        }
     ],
 });

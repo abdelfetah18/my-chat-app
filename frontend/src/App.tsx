@@ -13,6 +13,7 @@ import ChatDetailPage from "./pages/ChatDetailPage";
 import FriendsPage from "./pages/FriendsPage";
 import RoomsPage from "./pages/RoomsPage";
 import RoomDetailPage from "./pages/RoomDetailPage";
+import InviteRoomPage from "./pages/InviteRoomPage";
 
 export default function App() {
   return (
@@ -34,6 +35,7 @@ export default function App() {
           </Route>
           <Route path="rooms" element={<RoomsPage />} />
           <Route path="rooms/:room_id" element={<RoomDetailPage />} />
+          <Route path="invite/:invite_token" element={<InviteRoomPage />} />
         </Route>
       </Routes>
     </BrowserRouter>

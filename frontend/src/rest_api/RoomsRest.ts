@@ -5,6 +5,13 @@ interface RoomsRestResponse<T> {
     data: T;
 };
 
+export interface RoomInvite {
+    _id: string;
+    token: string;
+    expires_at: string;
+    _createdAt?: string;
+}
+
 
 export async function getExploreRooms(): Promise<RoomsRestResponse<Room[]>> {
     return await axios.get("/api/v1/room/explore");
@@ -12,6 +19,27 @@ export async function getExploreRooms(): Promise<RoomsRestResponse<Room[]>> {
 
 export async function joinRoom(room_id: string): Promise<void> {
     await axios.post("/api/v1/room/join", { room_id });
+}
+
+export async function createRoomInvite(room_id: string): Promise<{ token: string; expires_at: string }> {
+    const response = await axios.post(`/api/v1/room/${room_id}/invite`);
+    // The global Axios interceptor unwraps response.data before returning.
+    return { token: response.data.invite_token, expires_at: response.data.expires_at };
+}
+
+export async function getRoomInvites(room_id: string): Promise<RoomInvite[]> {
+    const response = await axios.get(`/api/v1/room/${room_id}/invites`);
+    return response.data;
+}
+
+export async function revokeRoomInvite(room_id: string, invite_id: string): Promise<void> {
+    await axios.delete(`/api/v1/room/${room_id}/invites/${invite_id}`);
+}
+
+export async function joinRoomByInvite(invite_token: string): Promise<Room> {
+    const response = await axios.post('/api/v1/room/join-invite', { invite_token });
+    // The global Axios interceptor unwraps response.data before returning.
+    return response.data.room;
 }
 
 export async function createRoom(room: Room): Promise<RoomsRestResponse<Room>> {

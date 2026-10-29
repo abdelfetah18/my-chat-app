@@ -1,4 +1,4 @@
-import { useContext, useEffect } from 'react';
+import { useContext, useEffect, useState } from 'react';
 import SubmitButton, { type SubmitButtonResult } from "../components/SubmitButton";
 import useRoom from '../hooks/useRoom';
 import useModal from '../hooks/useModal';
@@ -7,10 +7,16 @@ import UserSessionContext from '../contexts/UserSessionContext';
 import RoomSettings from './RoomSettings';
 import { Icon } from '@iconify/react';
 import { Link, useParams } from 'react-router';
+import * as RoomsRest from '../rest_api/RoomsRest';
+import ToastContext from '../contexts/ToastContext';
 
 export default function RoomChatBox() {
     const userSession = useContext(UserSessionContext);
     const useModalValue = useModal();
+    const toastManager = useContext(ToastContext);
+    const [inviteLink, setInviteLink] = useState('');
+    const [inviteExpiresAt, setInviteExpiresAt] = useState('');
+    const [isCreatingInvite, setIsCreatingInvite] = useState(false);
     const params = useParams();
     const { room, members, resetRoom, leaveRoom } = useRoom(params.room_id as string);
     const chat = room.chat as Chat;
@@ -30,12 +36,36 @@ export default function RoomChatBox() {
     }
 
     function is_admin(): boolean {
+        if ((room.admin as User)?._id === userSession.user_id) return true;
         const memberIndex = members.findIndex(member => (member.user as User)._id == userSession.user_id);
         if (memberIndex == -1) {
             return false;
         }
 
         return members[memberIndex].role == "admin";
+    }
+
+    async function createInvite(): Promise<void> {
+        if (!room._id || isCreatingInvite) return;
+        setIsCreatingInvite(true);
+        try {
+            const invite = await RoomsRest.createRoomInvite(room._id);
+            setInviteLink(`${window.location.origin}/invite/${invite.token}`);
+            setInviteExpiresAt(invite.expires_at);
+        } catch {
+            toastManager.alertError('Could not create invite link.');
+        } finally {
+            setIsCreatingInvite(false);
+        }
+    }
+
+    async function copyInvite(): Promise<void> {
+        try {
+            await navigator.clipboard.writeText(inviteLink);
+            toastManager.alertSuccess('Invite link copied.');
+        } catch {
+            toastManager.alertError('Could not copy the invite link.');
+        }
     }
 
     return (
@@ -56,7 +86,10 @@ export default function RoomChatBox() {
                         params.room_id && (
                             <div className='w-full flex gap-2 flex-row items-center justify-center mt-6'>
                                 {is_admin() ? (
-                                    <div onClick={() => useModalValue.open()} className='w-fit justify-center px-12 py-2 text-sm rounded-full cursor-pointer duration-300 hover:text-white hover:bg-purple-700 bg-gray-200 text-gray-700 flex items-center'><Icon icon={'lucide:cog'} className='mr-2' />Room Settings</div>
+                                    <>
+                                        <button onClick={createInvite} disabled={isCreatingInvite} className='w-fit justify-center px-6 py-2 text-sm rounded-full cursor-pointer duration-300 hover:bg-purple-700 bg-primaryColor text-white flex items-center disabled:opacity-60'><Icon icon={'lucide:user-round-plus'} className='mr-2' />{isCreatingInvite ? 'Creating…' : 'Invite people'}</button>
+                                        <div onClick={() => useModalValue.open()} className='w-fit justify-center px-6 py-2 text-sm rounded-full cursor-pointer duration-300 hover:text-white hover:bg-purple-700 bg-gray-200 text-gray-700 flex items-center'><Icon icon={'lucide:cog'} className='mr-2' />Room Settings</div>
+                                    </>
                                 ) : (
                                     <SubmitButton key={crypto.randomUUID()} onClick={leave} text={"Leave"} icon={'lucide:log-out'} className='w-fit justify-center px-12 py-2 text-sm rounded-full cursor-pointer duration-300 hover:text-white hover:bg-primaryColor bg-gray-200 text-gray-700 flex items-center' />
                                 )}
@@ -64,6 +97,22 @@ export default function RoomChatBox() {
                             </div>
                         )
                     }
+
+                    {is_admin() && inviteLink && (
+                        <div className='mt-3 w-full max-w-xl px-4' role='status'>
+                            <div className='rounded-2xl border border-purple-100 bg-white p-4 shadow-sm'>
+                                <div className='flex items-center justify-between gap-3'>
+                                    <div className='min-w-0'>
+                                        <div className='text-sm font-semibold text-gray-800'>Invite link ready</div>
+                                        <div className='text-xs text-gray-500'>Anyone with this link can join until it expires. Other invite links stay valid.</div>
+                                    </div>
+                                    <button onClick={copyInvite} className='shrink-0 rounded-full bg-purple-700 px-4 py-2 text-sm text-white hover:bg-purple-800'><Icon icon='lucide:copy' className='mr-2 inline' />Copy link</button>
+                                </div>
+                                <div className='mt-3 truncate rounded-lg bg-gray-50 px-3 py-2 text-xs text-gray-600'>{inviteLink}</div>
+                                <div className='mt-2 text-xs text-gray-500'>Expires {new Date(inviteExpiresAt).toLocaleString()}</div>
+                            </div>
+                        </div>
+                    )}
 
                     <div className='w-full px-2 flex items-center mt-8'>
                         <div className='flex-grow h-px bg-gray-200'></div>

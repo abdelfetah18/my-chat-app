@@ -1,4 +1,4 @@
-import { createRoomHandler, deleteRoomHandler, exploreRoomsHandler, getRoomByIdHandler, getRoomMemebersHandler, joinRoomHandler, leaveRoomHandler, updateRoomHandler, uploadRoomCoverImageHandler, uploadRoomProfileImageHandler } from '../../../handlers/roomHandlers.js';
+import { createRoomHandler, createRoomInviteHandler, deleteRoomHandler, exploreRoomsHandler, getRoomByIdHandler, getRoomInvitesHandler, getRoomMemebersHandler, joinRoomByInviteHandler, joinRoomHandler, leaveRoomHandler, revokeRoomInviteHandler, updateRoomHandler, uploadRoomCoverImageHandler, uploadRoomProfileImageHandler } from '../../../handlers/roomHandlers.js';
 import { authMiddleware } from '../../../middlewares/authMiddlewares.js';
 import { Router } from 'express';
 import multer from "multer";
@@ -16,6 +16,10 @@ app.post('/create', createRoomHandler);
 app.post('/update', updateRoomHandler);
 app.post('/delete', deleteRoomHandler);
 app.post('/join', joinRoomHandler)
+app.post('/join-invite', joinRoomByInviteHandler);
+app.get('/:room_id/invites', getRoomInvitesHandler);
+app.delete('/:room_id/invites/:invite_id', revokeRoomInviteHandler);
+app.post('/:room_id/invite', createRoomInviteHandler);
 app.post('/leave', leaveRoomHandler);
 app.get('/:room_id/members', getRoomMemebersHandler);
 app.get('/:room_id', getRoomByIdHandler);
