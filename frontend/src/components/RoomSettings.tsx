@@ -65,6 +65,7 @@ export default function RoomSettings({ roomId }: RoomSettingsProps) {
     }
 
     async function deleteRoomHandler(): Promise<void> {
+        if (!window.confirm('Delete this room and its messages? This cannot be undone.')) return;
         try {
             await RoomsRest.deleteRoom(roomId);
             window.location.href = "/";
@@ -74,52 +75,68 @@ export default function RoomSettings({ roomId }: RoomSettingsProps) {
     }
 
     return (
-        <div className="w-full flex flex-row gap-2 overflow-auto">
-            <div className="w-96 px-2 flex flex-col border-r border-zinc-200">
-                <button onClick={() => setSection('information')} className={`text-left rounded-lg p-2 text-base font-semibold ${section === 'information' ? 'bg-zinc-100' : 'hover:bg-zinc-100'}`}>Room Information</button>
-                <button onClick={() => setSection('invites')} className={`text-left rounded-lg p-2 text-base font-semibold flex items-center gap-2 ${section === 'invites' ? 'bg-zinc-100' : 'hover:bg-zinc-100'}`}><Icon icon="lucide:link-2" />Invite Links</button>
-                <div className="w-full h-px bg-zinc-200 my-2"></div>
-                <div onClick={deleteRoomHandler} className="hover:bg-zinc-100 cursor-pointer rounded-lg p-2 text-red-500 text-base font-semibold flex flex-row items-center gap-2">
-                    <Icon icon={'lucide:trash-2'} />
-                    <div>Delete Room</div>
+        <div className="flex h-full min-h-0 w-full flex-col overflow-hidden rounded-xl border border-slate-200 bg-white sm:flex-row">
+            <aside className="flex shrink-0 flex-col gap-1 border-b border-slate-200 bg-slate-50 p-3 sm:w-56 sm:border-b-0 sm:border-r">
+                <div className="mb-2 hidden px-3 py-2 sm:block">
+                    <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">Room settings</div>
                 </div>
-            </div>
-            <div className="grow flex flex-col px-2 overflow-auto">
-                {section === 'information' ? <EditRoom roomId={roomId} /> : (
-                    <div className="flex flex-col gap-4 p-3">
-                        <div>
-                            <div className="flex items-start justify-between gap-3">
-                                <div>
-                                    <div className="text-lg font-semibold">Invite links</div>
-                                    <div className="text-sm text-zinc-500">Manage links created for this room. Each link expires seven days after it was created.</div>
-                                </div>
-                                <button onClick={() => void createInvite()} disabled={isCreatingInvite} className="shrink-0 rounded-full bg-primaryColor px-4 py-2 text-sm text-white disabled:opacity-60"><Icon icon="lucide:plus" className="mr-1 inline" />{isCreatingInvite ? 'Creating…' : 'Create link'}</button>
+                <button onClick={() => setSection('information')} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${section === 'information' ? 'bg-white text-violet-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white hover:text-slate-900'}`}>
+                    <Icon icon="lucide:sliders-horizontal" className="text-lg" /><span>Room details</span>
+                </button>
+                <button onClick={() => setSection('invites')} className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium transition ${section === 'invites' ? 'bg-white text-violet-700 shadow-sm ring-1 ring-slate-200' : 'text-slate-600 hover:bg-white hover:text-slate-900'}`}>
+                    <Icon icon="lucide:link-2" className="text-lg" /><span>Invite links</span>
+                </button>
+                <div className="mt-auto border-t border-slate-200 pt-3">
+                    <button onClick={deleteRoomHandler} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-red-600 transition hover:bg-red-50">
+                        <Icon icon="lucide:trash-2" className="text-lg" /><span>Delete room</span>
+                    </button>
+                </div>
+            </aside>
+            <section className="min-h-0 min-w-0 flex-1 overflow-y-auto p-4 sm:p-6">
+                {section === 'information' ? <div className="mx-auto w-full max-w-3xl">
+                    <div className="mb-5">
+                        <h2 className="text-lg font-semibold text-slate-900">Room details</h2>
+                        <p className="mt-1 text-sm text-slate-500">Edit the room’s name, description, appearance, and visibility.</p>
+                    </div>
+                    <EditRoom roomId={roomId} />
+                </div> : (
+                    <div className="mx-auto flex w-full max-w-3xl flex-col gap-5">
+                        <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                            <div>
+                                <h2 className="text-lg font-semibold text-slate-900">Invite links</h2>
+                                <p className="mt-1 text-sm text-slate-500">Links remain separate and expire seven days after creation.</p>
                             </div>
+                            <button onClick={() => void createInvite()} disabled={isCreatingInvite} className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-violet-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:opacity-60"><Icon icon="lucide:plus" />{isCreatingInvite ? 'Creating…' : 'Create invite link'}</button>
                         </div>
-                        {isLoadingInvites && <div className="text-sm text-zinc-500">Loading invite links…</div>}
-                        {inviteError && <div className="flex items-center gap-3 text-sm text-red-600">{inviteError}<button onClick={() => void loadInvites()} className="underline">Retry</button></div>}
-                        {!isLoadingInvites && !inviteError && invites.length === 0 && <div className="rounded-xl bg-zinc-50 p-5 text-sm text-zinc-500">No invite links yet. Use Invite people on the room page to create one.</div>}
+                        {isLoadingInvites && <div className="rounded-xl bg-slate-50 p-5 text-sm text-slate-500">Loading invite links…</div>}
+                        {inviteError && <div className="flex items-center justify-between gap-3 rounded-xl bg-red-50 p-4 text-sm text-red-700">{inviteError}<button onClick={() => void loadInvites()} className="font-semibold underline">Retry</button></div>}
+                        {!isLoadingInvites && !inviteError && invites.length === 0 && <div className="flex flex-col items-center rounded-2xl border border-dashed border-slate-200 bg-slate-50 px-6 py-12 text-center">
+                            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-xl text-violet-500 shadow-sm"><Icon icon="lucide:link-2" /></div>
+                            <div className="mt-3 text-sm font-semibold text-slate-800">No invite links yet</div>
+                            <div className="mt-1 text-sm text-slate-500">Create a link and share it with people you want to invite.</div>
+                        </div>}
                         <div className="flex flex-col gap-3">
                             {invites.map(invite => {
                                 const expired = new Date(invite.expires_at).getTime() <= Date.now();
-                                return <div key={invite._id} className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 p-4">
+                                return <div key={invite._id} className="flex flex-col gap-3 rounded-2xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
                                     <div className="min-w-0">
-                                        <div className="flex items-center gap-2 text-sm font-medium">
-                                            <span className={`h-2 w-2 rounded-full ${expired ? 'bg-zinc-400' : 'bg-green-500'}`} />
-                                            {expired ? 'Expired' : 'Active'} invite
+                                        <div className="flex items-center gap-2 text-sm font-semibold text-slate-800">
+                                            <span className={`h-2 w-2 rounded-full ${expired ? 'bg-slate-400' : 'bg-emerald-500'}`} />
+                                            {expired ? 'Expired' : 'Active'}
                                         </div>
-                                        <div className="mt-1 text-xs text-zinc-500">Expires {new Date(invite.expires_at).toLocaleString()}</div>
+                                        <div className="mt-1 text-sm text-slate-500">Expires {new Date(invite.expires_at).toLocaleString()}</div>
+                                        <div className="mt-2 truncate rounded-lg bg-slate-50 px-3 py-2 font-mono text-xs text-slate-500">{window.location.origin}/invite/{invite.token}</div>
                                     </div>
-                                    <div className="flex shrink-0 items-center gap-2">
-                                        {!expired && <button onClick={() => void copyInvite(invite.token)} aria-label="Copy invite link" title="Copy link" className="rounded-lg bg-zinc-100 p-2 hover:bg-zinc-200"><Icon icon="lucide:copy" /></button>}
-                                        <button onClick={() => void revokeInvite(invite._id)} aria-label="Revoke invite link" title="Revoke link" className="rounded-lg bg-red-50 p-2 text-red-600 hover:bg-red-100"><Icon icon="lucide:trash-2" /></button>
+                                    <div className="flex shrink-0 items-center gap-2 self-end sm:self-auto">
+                                        {!expired && <button onClick={() => void copyInvite(invite.token)} className="inline-flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-200"><Icon icon="lucide:copy" />Copy</button>}
+                                        <button onClick={() => void revokeInvite(invite._id)} className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm font-medium text-red-600 transition hover:bg-red-50"><Icon icon="lucide:trash-2" />Revoke</button>
                                     </div>
                                 </div>;
                             })}
                         </div>
                     </div>
                 )}
-            </div>
+            </section>
         </div>
     );
 }

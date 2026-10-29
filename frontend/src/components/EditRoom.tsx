@@ -1,7 +1,6 @@
 import { type ChangeEvent, useContext, useRef, useState } from "react";
 import ToastContext from "../contexts/ToastContext";
 import useRoom from "../hooks/useRoom";
-import Loading from "./Loading";
 import { ModalContext } from "../contexts/ModalContext";
 import { Icon } from "@iconify/react";
 
@@ -30,7 +29,7 @@ export default function EditRoom({ roomId }: EditRoomProps) {
             var reader = new FileReader();
 
             reader.onload = function (e) {
-                setRoom(state => ({ ...state, profile_image: { url: e.target!.result!.toString() } }));
+                setRoom(state => ({ ...state, profile_image: { _id: 'preview', url: e.target!.result!.toString() } }));
             }
 
             reader.readAsDataURL(input.files[0]);
@@ -42,7 +41,7 @@ export default function EditRoom({ roomId }: EditRoomProps) {
             var reader = new FileReader();
 
             reader.onload = function (e) {
-                setRoom(state => ({ ...state, cover_image: { url: e.target!.result!.toString() } }));
+                setRoom(state => ({ ...state, cover_image: { _id: 'preview', url: e.target!.result!.toString() } }));
             }
 
             reader.readAsDataURL(input.files[0]);
@@ -59,80 +58,77 @@ export default function EditRoom({ roomId }: EditRoomProps) {
 
     async function updateRoomHandler(): Promise<void> {
         setIsLoading(true);
+        try {
+            if (profileImageInputRef.current?.files?.[0]) {
+                await upload_profile_image(room?._id || "", profileImageInputRef.current.files[0]);
+            }
+            if (coverImageInputRef.current?.files?.[0]) {
+                await upload_cover_image(room?._id || "", coverImageInputRef.current.files[0]);
+            }
 
-        if (profileImageInputRef.current!.value.length > 0) {
-            await upload_profile_image(room?._id || "", profileImageInputRef.current!.files![0])
-        }
-
-        if (coverImageInputRef.current!.value.length > 0) {
-            await upload_cover_image(room?._id || "", coverImageInputRef.current!.files![0])
-        }
-
-        const updatedRoom = await updateRoom();
-        if (updatedRoom) {
+            const updatedRoom = await updateRoom();
+            if (!updatedRoom) throw new Error('Update failed');
             toastManager.alertSuccess("Room updated successfully.");
             useModal.close();
-        } else {
-            toastManager.alertError("Something went wrong.");
+        } catch {
+            toastManager.alertError("Could not update the room. Please try again.");
+        } finally {
+            setIsLoading(false);
         }
+    }
 
-        setIsLoading(false);
+    function cancelChanges(): void {
+        void resetRoom();
+        useModal.close();
     }
 
     return (
-        <div className='w-full flex flex-col bg-white rounded-xl'>
-            <div className='w-full flex flex-col relative'>
+        <div className='relative flex w-full flex-col gap-6 rounded-2xl bg-white'>
+            <div className='flex w-full flex-col'>
                 <input ref={profileImageInputRef} onChange={onSelectProfileImage} accept='image/*' type='file' hidden />
                 <input ref={coverImageInputRef} onChange={onSelectCoverImage} accept='image/*' type='file' hidden />
-                <div className='w-full aspect-[4/1] bg-gray-200 rounded-xl relative'>
-                    <img src={(room.cover_image ? room.cover_image.url : '/cover.png')} className='absolute top-0 left-0 w-full h-full object-cover rounded-xl' />
-                    <div onClick={() => coverImageInputRef.current!.click()} className='absolute bottom-2 right-2 bg-secondaryColor text-white px-8 py-1 text-sm rounded-full flex items-center gap-2 cursor-pointer active:scale-105 duration-300 select-none hover:bg-primaryColor'>
-                        <Icon icon={'lucide:image'} />
-                        <span>Cover Image</span>
+                <div className='relative h-36 overflow-hidden rounded-2xl bg-slate-100 sm:h-44'>
+                    <img alt="Room cover preview" src={(room.cover_image ? room.cover_image.url : '/cover.png')} className='h-full w-full object-cover' />
+                    <button type="button" onClick={() => coverImageInputRef.current?.click()} className='absolute bottom-3 right-3 inline-flex items-center gap-2 rounded-xl bg-white/95 px-3 py-2 text-sm font-medium text-slate-700 shadow-sm transition hover:bg-white'>
+                        <Icon icon='lucide:image' />Change cover
+                    </button>
+                </div>
+                <div className='relative z-10 -mt-8 ml-5 flex items-end gap-3'>
+                    <div className='relative h-20 w-20 rounded-2xl border-4 border-white bg-white shadow-md'>
+                        <img alt="Room profile preview" src={(room.profile_image ? room.profile_image.url : '/profile.png')} className='h-full w-full rounded-xl object-cover' />
+                        <button type="button" aria-label="Change room profile image" onClick={() => profileImageInputRef.current?.click()} className='absolute -bottom-2 -right-2 rounded-full border-2 border-white bg-violet-600 p-2 text-white shadow-sm transition hover:bg-violet-700'>
+                            <Icon icon='lucide:camera' />
+                        </button>
                     </div>
-                </div>
-                <div className='absolute left-1/2 -translate-x-1/2 bottom-0 h-28 w-28 bg-gray-300 rounded-full'>
-                    <div className='w-full h-full relative'>
-                        <img src={(room.profile_image ? room.profile_image.url : '/profile.png')} className='absolute top-0 left-0 w-full h-full rounded-full object-cover' />
-                        <div onClick={() => profileImageInputRef.current!.click()} className='absolute bottom-1 right-1 bg-secondaryColor text-white p-2 text-sm rounded-full flex items-center gap-2 cursor-pointer active:scale-105 duration-300 select-none hover:bg-primaryColor'>
-                            <Icon icon={'lucide:image'} />
-                        </div>
-                    </div>
-                </div>
-                <div className='h-8 w-full'></div>
-            </div>
-            <div className='w-full flex flex-col gap-4 mt-4'>
-                <div className="w-full flex flex-col gap-2">
-                    <div className="text-black">Name</div>
-                    <input value={room.name} onChange={(ev) => setRoom(state => ({ ...state, name: ev.target.value }))} className='bg-gray-100 rounded-lg py-2 px-4 outline-none' type='text' placeholder='Enter Name' />
-                </div>
-                <div className="w-full flex flex-col gap-2">
-                    <div className="text-black">Description</div>
-                    <textarea value={room.bio} onChange={(ev) => setRoom(state => ({ ...state, bio: ev.target.value }))} className='bg-gray-100 rounded-xl py-2 px-4 outline-none' placeholder='Enter Description or bio' rows={6} />
+                    <span className='pb-2 text-xs text-slate-500'>Room profile image</span>
                 </div>
             </div>
-            <div className='w-full flex flex-col gap-4 mt-4'>
-                <div className="w-full flex flex-col gap-2">
-                    <div className="text-black">Privacy</div>
-                    <select value={room.is_public ? "public" : "private"} onChange={(ev) => setRoom(state => ({ ...state, is_public: ev.target.value == "public" }))} className='bg-gray-100 rounded-full py-2 px-4 border-r-8 border-r-gray-100 outline-none'>
-                        <option disabled>Select Visibility</option>
+
+            <div className='grid w-full gap-5 sm:grid-cols-2'>
+                <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                    Room name
+                    <input value={room.name} onChange={(ev) => setRoom(state => ({ ...state, name: ev.target.value }))} className='rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100' type='text' placeholder='Enter room name' />
+                </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-slate-700">
+                    Visibility
+                    <select value={room.is_public ? "public" : "private"} onChange={(ev) => setRoom(state => ({ ...state, is_public: ev.target.value == "public" }))} className='rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100'>
                         <option value="public">Public</option>
                         <option value="private">Private</option>
                     </select>
-                </div>
-                {!room.is_public && <div className="text-sm text-zinc-500">Private rooms can only be joined through an invite link.</div>}
+                </label>
+                <label className="flex flex-col gap-2 text-sm font-medium text-slate-700 sm:col-span-2">
+                    Description
+                    <textarea value={room.bio} onChange={(ev) => setRoom(state => ({ ...state, bio: ev.target.value }))} className='min-h-32 resize-y rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm outline-none transition focus:border-violet-400 focus:ring-4 focus:ring-violet-100' placeholder='Describe what this room is for' rows={4} />
+                    <span className="font-normal text-slate-400">{!room.is_public ? 'Private rooms can only be joined through an invite link.' : 'This description is shown to people exploring the room.'}</span>
+                </label>
             </div>
-            <div className='w-full flex flex-col items-end mt-8'>
-                <div className="flex flex-row items-center gap-2">
-                    <div onClick={resetRoom} className='bg-zinc-200 rounded-full text-black font-semibold text-center py-1 px-16 w-fit cursor-pointer hover:bg-zinc-300 active:scale-105 select-none duration-300'>Cancel</div>
-                    <div onClick={updateRoomHandler} className='bg-primaryColor rounded-full text-white font-semibold text-center py-1 px-16 w-fit cursor-pointer hover:bg-secondaryColor active:scale-105 select-none duration-300'>Update</div>
-                </div>
+
+            <div className='sticky bottom-0 flex items-center justify-end gap-2 border-t border-slate-100 bg-white/95 py-3 backdrop-blur'>
+                <button type="button" onClick={cancelChanges} className='rounded-xl px-4 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100'>Cancel</button>
+                <button type="button" onClick={updateRoomHandler} disabled={isLoading} className='inline-flex items-center gap-2 rounded-xl bg-violet-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-violet-700 disabled:cursor-wait disabled:opacity-60'>
+                    {isLoading ? <><Icon icon="lucide:loader-circle" className="animate-spin" />Saving…</> : <><Icon icon="lucide:check" />Save changes</>}
+                </button>
             </div>
-            {
-                isLoading && (
-                    <Loading />
-                )
-            }
         </div>
     )
 }
