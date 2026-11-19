@@ -1,4 +1,4 @@
-import { SanityClient, type AttributeSet, type QueryParams, type SanityDocumentStub } from '@sanity/client';
+import { SanityClient, type AttributeSet, type QueryParams, type SanityDocument, type SanityDocumentStub } from '@sanity/client';
 import type { Readable } from 'stream';
 
 export default class DBClient implements DatabaseClient {
@@ -15,7 +15,7 @@ export default class DBClient implements DatabaseClient {
         return await this.client.fetch<Doc>(query, params);
     }
 
-    async add<Doc extends AttributeSet>(_type: string, doc: Doc): Promise<Doc> {
+    async add<Doc extends AttributeSet>(_type: string, doc: Doc): Promise<SanityDocument<Doc>> {
         let _doc: SanityDocumentStub<Doc> = { _type, ...doc };
         return await this.client.create(_doc);
     }

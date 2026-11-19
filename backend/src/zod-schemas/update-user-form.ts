@@ -2,7 +2,7 @@ import * as z from "zod";
 
 export const updateUserFormSchema = z.object({
     username: z.string().nonempty("Username is required"),
-    bio: z.string().nonempty("Bio is required"),
+    bio: z.string().optional(),
     profileImageId: z.string().optional(),
     coverImageId: z.string().optional(),
 });

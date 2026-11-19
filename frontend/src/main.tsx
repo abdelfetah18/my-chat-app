@@ -18,7 +18,7 @@ axios.interceptors.response.use(response => response.data, error => {
   }
 
   if (status == 401) {
-    return Promise.reject(new UnAuthorizedError());
+    return Promise.reject(new UnAuthorizedError(error.response?.data?.message));
   }
 
   if (status >= 500) {

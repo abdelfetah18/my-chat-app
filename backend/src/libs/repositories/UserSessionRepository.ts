@@ -30,11 +30,12 @@ export default class UsersSessionsRepository implements UsersSessions {
     }
 
     async signUp(signUpForm: SignUpForm): Promise<User> {
-        return await this.client.add<User>("user", {
-            username: signUpForm.username,
+        const newUser = await this.client.add("user", {
+            username: { current: signUpForm.username },
             email: signUpForm.email,
             password: signUpForm.password,
             bio: "",
         });
+        return await this.client.get<{ user_id: string }, User>(`*[_type=="user" && _id==$user_id][0]${USER_PROPS}`, { user_id: newUser._id });
     }
 }

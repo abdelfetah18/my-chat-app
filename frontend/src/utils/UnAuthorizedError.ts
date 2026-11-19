@@ -1,5 +1,5 @@
 export default class UnAuthorizedError extends Error {
-    constructor() {
-        super("UnAuthorized");
+    constructor(message: string | undefined) {
+        super(message || "Unauthorized");
     }
 }

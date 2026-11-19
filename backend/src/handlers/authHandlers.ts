@@ -23,7 +23,7 @@ export const signInHandler = async (req: Request, res: Response): Promise<void> 
     const { username, password } = result.data;
     const userSession = await usersSessionsRepository.signIn({ username, password });
     if (!userSession.access_token) {
-        res.status(400).json({ status: "error", message: "Bad credentials" });
+        res.status(401).json({ status: "error", message: "Bad credentials" });
     }
 
     res.status(200).json({ status: "success", message: "Sign in success", data: userSession });

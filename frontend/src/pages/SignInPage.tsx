@@ -1,21 +1,23 @@
 import _Navigation from "../components/_Navigation";
-import { useState, type SubmitEvent } from "react";
+import { useContext, useState, type SubmitEvent } from "react";
 import Loading from "../components/Loading";
 import { Link, useNavigate } from "react-router";
 import Input from "../components/Input";
 import FormError from "../utils/FormError";
 import useUserSession from "../hooks/useUserSession";
+import ToastContext from "../contexts/ToastContext";
 
 export default function SignInPage() {
     const navigate = useNavigate();
+    const toastManager = useContext(ToastContext);
     const { signInHandler } = useUserSession();
 
     const [username, setUsername] = useState('');
     const [usernameError, setUsernameError] = useState<string | undefined>(undefined);
-    
+
     const [password, setPassword] = useState('');
     const [passwordError, setPasswordError] = useState<string | undefined>(undefined);
-    
+
     const [isLoading, setIsLoading] = useState(false);
 
     function resetErrors() {
@@ -39,6 +41,7 @@ export default function SignInPage() {
             if (error instanceof FormError) {
                 setErrors(error);
             } else {
+                toastManager.alertError((error as Error)?.message || "");
                 throw error;
             }
         } finally {
