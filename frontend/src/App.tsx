@@ -7,7 +7,6 @@ import SignUpPage from "./pages/SignUpPage";
 import CreateRoomPage from "./pages/CreateRoomPage";
 import SettingsPage from "./pages/SettingsPage";
 import ExplorePage from "./pages/ExplorePage";
-import ChatLayout from "./components/ChatLayout";
 import ChatPage from "./pages/ChatPage";
 import ChatDetailPage from "./pages/ChatDetailPage";
 import FriendsPage from "./pages/FriendsPage";
@@ -29,10 +28,8 @@ export default function App() {
           <Route path="friends" element={<FriendsPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="create_room" element={<CreateRoomPage />} />
-          <Route element={<ChatLayout />}  >
-            <Route path="chat" element={<ChatPage />} />
-            <Route path="chat/:chat_id" element={<ChatDetailPage />} />
-          </Route>
+          <Route path="chat" element={<ChatPage />} />
+          <Route path="chat/:chat_id" element={<ChatDetailPage />} />
           <Route path="rooms" element={<RoomsPage />} />
           <Route path="rooms/:room_id" element={<RoomDetailPage />} />
           <Route path="invite/:invite_token" element={<InviteRoomPage />} />
