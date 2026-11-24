@@ -2,7 +2,6 @@ import { useContext, useEffect, useRef, useState } from "react";
 import UserSessionContext from "../contexts/UserSessionContext";
 import * as ChatsRest from "../rest_api/ChatsRest";
 import * as MessagesRest from "../rest_api/MessagesRest";
-import UserContext from "../contexts/UserContext";
 
 const initChat: Chat = {
     _id: '',
@@ -17,7 +16,6 @@ const initChat: Chat = {
 
 export default function useChat(chat_id: string) {
     const userSession = useContext(UserSessionContext);
-    const { user } = useContext(UserContext);
     const [chat, setChat] = useState<Chat>(initChat);
     const ws = useRef<WebSocket | null>(null);
 
@@ -45,7 +43,7 @@ export default function useChat(chat_id: string) {
                     ...state.messages!,
                     {
                         ...message,
-                        user,
+                        user: message.user,
                         _createdAt: (new Date()).toLocaleString("en-us")
                     }
                 ]

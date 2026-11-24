@@ -61,7 +61,12 @@ export class WSServer extends WebSocketServer {
 
                         let message_doc: Message = { chat: { _type: "reference", _ref: (_chat as Chat)._id! }, message_content, message_type, user: { _type: "reference", _ref: userSession.user_id! } };
                         let message: Message = await messagesRepository.createMessage(message_doc);
-                        let data = { chat: { _id: (message.chat as Chat)._id }, message_content: message.message_content, message_type: message.message_type };
+                        let data = {
+                            chat: { _id: (message.chat as Chat)._id },
+                            user: { _type: "reference" as const, _ref: userSession.user_id! },
+                            message_content: message.message_content,
+                            message_type: message.message_type,
+                        };
                         chat.broadcast(client, { action: 'sendMessage', target: 'chat', data });
                     }
                 }

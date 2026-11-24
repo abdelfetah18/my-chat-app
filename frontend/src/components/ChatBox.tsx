@@ -68,7 +68,7 @@ export default function ChatBox() {
       </header>
 
       <section ref={messagesBox} aria-label="Messages" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-slate-50/70 px-4 py-5 sm:px-8">
-        {chat.messages?.length ? chat.messages.map((message, index) => <Message key={message._id || index} msg={message} />) : (
+        {chat.messages?.length ? chat.messages.map((message, index) => <Message key={message._id || index} msg={message} otherUser={chat.target?.username ? chat.target : undefined} />) : (
           <div className="m-auto flex max-w-sm flex-col items-center px-6 py-10 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-violet-500 shadow-sm"><Icon icon="lucide:messages-square" /></div>
             <div className="mt-4 text-sm font-semibold text-slate-800">Start the conversation</div>
@@ -104,22 +104,24 @@ export default function ChatBox() {
   );
 }
 
-interface MessageProps { msg: Message; }
+interface MessageProps { msg: Message; otherUser?: { username?: string; profile_image?: Asset; }; }
 
-function Message({ msg }: MessageProps) {
+function Message({ msg, otherUser }: MessageProps) {
   const userSession = useContext<UserSession>(UserSessionContext);
   const sender = msg.user as User;
   const senderId = '_id' in msg.user ? msg.user._id : msg.user._ref;
   const isOwn = senderId === userSession.user_id;
+  const senderName = sender.username || (!isOwn ? otherUser?.username : undefined) || 'User';
+  const senderImage = sender.profile_image?.url || (!isOwn ? otherUser?.profile_image?.url : undefined) || '/profile.png';
   const createdAt = msg._createdAt ? new Date(msg._createdAt) : new Date();
   const time = createdAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
   return (
     <div className={`flex w-full ${isOwn ? 'justify-end' : 'justify-start'}`}>
-      {!isOwn && <img alt="" src={sender.profile_image?.url || '/profile.png'} className="mr-2 mt-1 h-8 w-8 shrink-0 rounded-full object-cover" />}
+      {!isOwn && <img alt={`${senderName}'s profile`} src={senderImage} className="mr-2 mt-1 h-8 w-8 shrink-0 rounded-full object-cover" />}
       <div className={`flex max-w-[82%] flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
-        {!isOwn && <div className="mb-1 px-1 text-xs font-medium text-slate-500">{sender.username}</div>}
-        {msg.message_type === 'image' && msg.message_image?.url ? <img alt={`Image sent by ${isOwn ? 'you' : sender.username}`} src={msg.message_image.url} className="max-h-80 max-w-full rounded-2xl border border-slate-200 bg-white object-contain shadow-sm" /> : (
+        {!isOwn && <div className="mb-1 px-1 text-xs font-medium text-slate-500">{senderName}</div>}
+        {msg.message_type === 'image' && msg.message_image?.url ? <img alt={`Image sent by ${isOwn ? 'you' : senderName}`} src={msg.message_image.url} className="max-h-80 max-w-full rounded-2xl border border-slate-200 bg-white object-contain shadow-sm" /> : (
           <div className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-6 ${isOwn ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700 shadow-sm'}`}>
             {msg.message_content}
           </div>
