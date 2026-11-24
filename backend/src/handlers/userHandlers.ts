@@ -8,9 +8,12 @@ export const acceptFriendRequestHandler = async (req: Request, res: Response): P
     let { friend_id } = req.body;
 
     let friend_request = await friendsRepository.acceptFriend(friend_id);
-    let chat = await chatsRepository.createChat();
-    let chat_member_1 = await chatMembersRepository.addChatMember(chat._id!, (friend_request.inviter as RefDocument)._ref);
-    let chat_member_2 = await chatMembersRepository.addChatMember(chat._id!, (friend_request.user as RefDocument)._ref);
+    const inviterId = (friend_request.inviter as RefDocument)._ref;
+    const userId = (friend_request.user as RefDocument)._ref;
+    let chat = await chatsRepository.getDirectChat(inviterId, userId);
+    if (!chat) chat = await chatsRepository.createChat();
+    let chat_member_1 = await chatMembersRepository.addChatMember(chat._id!, inviterId);
+    let chat_member_2 = await chatMembersRepository.addChatMember(chat._id!, userId);
 
     res.status(200).json({ status: 'success', message: 'user accepted successfuly!', data: { friend_request, chat, chat_member_1, chat_member_2 } });
 }

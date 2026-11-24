@@ -10,6 +10,13 @@ export default class CDochatsRepository implements Chats {
         return await this.client.add<Chat>('chat', { theme: 'light' });
     }
 
+    async getDirectChat(user_id: string, other_user_id: string): Promise<Chat | undefined> {
+        return await this.client.get<{ user_id: string; other_user_id: string }, Chat>(
+            `*[_type=="chat" && _id in *[_type=="chat_member" && user._ref==$user_id].chat._ref && _id in *[_type=="chat_member" && user._ref==$other_user_id].chat._ref && count(*[_type=="chat_member" && chat._ref==^._id])==2 && count(*[_type=="room" && chat._ref==^._id])==0][0]{_id, theme, _createdAt}`,
+            { user_id, other_user_id },
+        );
+    }
+
     async deleteChat(chat_id: string): Promise<void> {
         await this.client.delete(chat_id);
     }

@@ -12,6 +12,7 @@ class Chats {
     client : DatabaseClient;
     
     createChat() : Promise<Chat>;
+    getDirectChat(user_id: string, other_user_id: string) : Promise<Chat | undefined>;
     deleteChat(chat_id: string) : Promise<void>;
     getRecentChats(user_id: string) : Promise<Chat[]>;
     getChatsByName(name: string,user_id: string) : Promise<Chat[]>;
