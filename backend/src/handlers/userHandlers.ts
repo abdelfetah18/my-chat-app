@@ -56,6 +56,21 @@ export const addFriendHandler = async (req: Request, res: Response): Promise<voi
     res.status(200).json({ status: 'success', message: 'Invite sent', data });
 }
 
+export const removeFriendHandler = async (req: Request, res: Response): Promise<void> => {
+    const userId = req.userSession!.user_id!;
+    const { friend_id: otherUserId } = req.body as { friend_id?: string };
+    if (!otherUserId || otherUserId === userId) {
+        res.status(400).json({ status: 'error', message: 'Invalid friend id' });
+        return;
+    }
+    const removed = await friendsRepository.removeFriend(userId, otherUserId);
+    if (!removed) {
+        res.status(404).json({ status: 'error', message: 'Friendship not found' });
+        return;
+    }
+    res.status(200).json({ status: 'success', message: 'Friend removed' });
+};
+
 
 export const rejectFriendRequestHandler = async (req: Request, res: Response): Promise<void> => {
     let { friend_id } = req.body;
@@ -133,8 +148,10 @@ export const getUserProfileHandler = async (req: Request, res: Response): Promis
         });
     });
     const mutualFriends = mutualIds.map(id => friendById.get(id)).filter((friend): friend is User => Boolean(friend));
-    const relationshipStatus = viewerId === userId || relationship?.state === 'accept'
-        ? 'friend'
+    const relationshipStatus = viewerId === userId
+        ? 'self'
+        : relationship?.state === 'accept'
+            ? 'friend'
         : relationship?.state === 'request'
             ? ((relationship.inviter as User)?._id === viewerId ? 'sent' : 'received')
             : 'none';

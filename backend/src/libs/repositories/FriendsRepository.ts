@@ -37,4 +37,14 @@ export default class FriendsRepository implements Friends {
             { user_id, other_user_id },
         );
     }
+
+    async removeFriend(user_id: string, other_user_id: string): Promise<boolean> {
+        const friendId = await this.client.get<{ user_id: string; other_user_id: string }, string>(
+            `*[_type=="friend" && state=="accept" && ((inviter._ref==$user_id && user._ref==$other_user_id) || (inviter._ref==$other_user_id && user._ref==$user_id))][0]._id`,
+            { user_id, other_user_id },
+        );
+        if (!friendId) return false;
+        await this.client.delete(friendId);
+        return true;
+    }
 }

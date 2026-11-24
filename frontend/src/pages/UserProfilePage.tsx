@@ -4,7 +4,7 @@ import { Icon } from "@iconify/react";
 import CardBox from "../components/CardBox";
 import ToastContext from "../contexts/ToastContext";
 import { getUserProfile, type UserProfileResponse } from "../rest_api/UserRest";
-import { acceptFriendRequest, inviteFriend, rejectFriendRequest } from "../rest_api/FriendsRest";
+import { acceptFriendRequest, inviteFriend, rejectFriendRequest, removeFriend } from "../rest_api/FriendsRest";
 
 export default function UserProfilePage() {
     const { user_id = "" } = useParams();
@@ -61,6 +61,25 @@ export default function UserProfilePage() {
         }
     }
 
+    async function removeCurrentFriend() {
+        if (!profile || profile.relationshipStatus !== "friend" || relationshipBusy) return;
+        setRelationshipBusy(true);
+        try {
+            await removeFriend(profile.user._id);
+            setProfile(current => current ? {
+                ...current,
+                isFriend: false,
+                relationshipStatus: "none",
+                user: { ...current.user, friends: Math.max(0, (current.user.friends ?? 1) - 1) },
+            } : current);
+            toast.alertSuccess("Friend removed.");
+        } catch {
+            toast.alertError("Could not remove friend. Please try again.");
+        } finally {
+            setRelationshipBusy(false);
+        }
+    }
+
     if (loading) return <main className="h-full w-full overflow-auto p-4 sm:p-6"><div className="mx-auto max-w-6xl animate-pulse overflow-hidden rounded-3xl border border-slate-200 bg-white"><div className="h-36 bg-slate-100 sm:h-48" /><div className="p-6"><div className="h-8 w-48 rounded bg-slate-100" /><div className="mt-3 h-4 w-2/3 rounded bg-slate-100" /></div></div></main>;
     if (!profile) return <main className="flex h-full items-center justify-center p-6"><section className="rounded-3xl border border-slate-200 bg-white p-10 text-center shadow-sm"><Icon icon="lucide:user-round-x" className="mx-auto text-3xl text-slate-400" /><h1 className="mt-3 text-lg font-semibold text-slate-900">Profile not found</h1><button onClick={() => navigate(-1)} className="mt-4 text-sm font-semibold text-violet-600">Go back</button></section></main>;
 
@@ -76,6 +95,7 @@ export default function UserProfilePage() {
                         {profile.relationshipStatus === "none" && <button onClick={() => void addFriend()} disabled={relationshipBusy} className="inline-flex items-center justify-center gap-2 rounded-xl bg-primaryColor px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:cursor-wait disabled:opacity-60"><Icon icon="lucide:user-round-plus" />Add Friend</button>}
                         {profile.relationshipStatus === "sent" && <span className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-sm font-semibold text-slate-600"><Icon icon="lucide:clock-3" />Request sent</span>}
                         {profile.relationshipStatus === "received" && <div className="flex flex-wrap gap-2"><button onClick={() => void respondToRequest(true)} disabled={relationshipBusy} className="inline-flex items-center gap-2 rounded-xl bg-primaryColor px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 disabled:opacity-60"><Icon icon="lucide:user-round-check" />Accept</button><button onClick={() => void respondToRequest(false)} disabled={relationshipBusy} className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 transition hover:bg-slate-50 disabled:opacity-60"><Icon icon="lucide:user-round-x" />Decline</button></div>}
+                        {profile.relationshipStatus === "friend" && <button onClick={() => void removeCurrentFriend()} disabled={relationshipBusy} className="inline-flex items-center justify-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:cursor-wait disabled:opacity-60"><Icon icon="lucide:user-round-minus" />Remove Friend</button>}
                     </div>
                     <div className="mt-7 grid grid-cols-1 gap-3 border-t border-slate-100 pt-5 sm:grid-cols-3">
                         <CardBox icon="lucide:messages-square" title="Rooms" value={(user.rooms ?? 0).toString()} />

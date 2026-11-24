@@ -15,7 +15,7 @@ export interface UserProfileResponse {
     mutualRooms: Room[];
     mutualFriends: User[];
     isFriend: boolean;
-    relationshipStatus: "none" | "sent" | "received" | "friend";
+    relationshipStatus: "none" | "sent" | "received" | "friend" | "self";
     relationshipId?: string;
 }
 

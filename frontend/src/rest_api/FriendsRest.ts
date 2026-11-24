@@ -25,6 +25,10 @@ export async function inviteFriend(user_id: string): Promise<FriendsRestResponse
     return await axios.post('/api/v1/user/invite', { friend_id: user_id });
 }
 
+export async function removeFriend(user_id: string): Promise<FriendsRestResponse<null>> {
+    return await axios.post('/api/v1/user/remove_friend', { friend_id: user_id });
+}
+
 export async function getAllFriends(): Promise<FriendsRestResponse<Friend[]>> {
     return await axios.get('/api/v1/user/friends');
 }

@@ -17,4 +17,5 @@ class Friends {
     acceptFriend(friend_id: string): Promise<Friend>;
     rejectFriend(friend_id: string): Promise<Friend>;
     getRelationship(user_id: string, other_user_id: string): Promise<Friend | undefined>;
+    removeFriend(user_id: string, other_user_id: string): Promise<boolean>;
 }
