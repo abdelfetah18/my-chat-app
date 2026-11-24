@@ -130,14 +130,14 @@ export default function RoomChatBox() {
                 {filteredMembers.length > 0 ? <div className="mt-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                     {filteredMembers.map((member, index) => {
                         const user = member.user as User;
-                        return <div key={user._id || index} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-violet-200 hover:shadow-sm">
+                        return <Link key={user._id || index} to={`/user/${user._id}`} className="flex min-w-0 items-center gap-3 rounded-2xl border border-slate-200 bg-white p-3 transition hover:border-violet-200 hover:shadow-sm">
                             <img alt="" src={user.profile_image?.url || '/profile.png'} className="h-11 w-11 shrink-0 rounded-full object-cover" />
                             <div className="min-w-0 flex-1">
                                 <div className="truncate text-sm font-semibold text-slate-800">{user.username}</div>
                                 <div className="mt-0.5 text-xs text-slate-400">{member.role === 'admin' ? 'Admin' : 'Member'}</div>
                             </div>
                             {member.role === 'admin' && <Icon icon="lucide:badge-check" className="shrink-0 text-violet-500" />}
-                        </div>;
+                        </Link>;
                     })}
                 </div> : <div className="mt-4 rounded-2xl border border-dashed border-slate-200 bg-white px-4 py-10 text-center text-sm text-slate-400">{members.length ? 'No members match your search.' : 'No members to show.'}</div>}
             </section>

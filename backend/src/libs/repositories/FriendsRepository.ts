@@ -30,4 +30,11 @@ export default class FriendsRepository implements Friends {
         console.log({ user_id })
         return await this.client.get<{ user_id: string }, Friend[]>(`*[_type=="friend" && (user._ref == $user_id || inviter._ref == $user_id) && state=="accept"]${FRIEND_PROPS}`, { user_id });
     }
+
+    async getRelationship(user_id: string, other_user_id: string): Promise<Friend | undefined> {
+        return await this.client.get<{ user_id: string; other_user_id: string }, Friend>(
+            `*[_type=="friend" && ((inviter._ref==$user_id && user._ref==$other_user_id) || (inviter._ref==$other_user_id && user._ref==$user_id)) && state in ["accept", "request"]][0]${FRIEND_PROPS}`,
+            { user_id, other_user_id },
+        );
+    }
 }

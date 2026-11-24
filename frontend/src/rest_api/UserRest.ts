@@ -10,6 +10,19 @@ export async function getCurrentUser(): Promise<UserRestResponse<User>> {
     return await axios.get("/api/v1/user");
 }
 
+export interface UserProfileResponse {
+    user: User;
+    mutualRooms: Room[];
+    mutualFriends: User[];
+    isFriend: boolean;
+    relationshipStatus: "none" | "sent" | "received" | "friend";
+    relationshipId?: string;
+}
+
+export async function getUserProfile(user_id: string): Promise<UserRestResponse<UserProfileResponse>> {
+    return await axios.get(`/api/v1/user/${user_id}`);
+}
+
 export async function updateUserProfile(updateUserForm: UpdateUserForm): Promise<UserRestResponse<User>> {
     return await axios.post("/api/v1/user/update", updateUserForm);
 }

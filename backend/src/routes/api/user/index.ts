@@ -2,6 +2,7 @@ import {
     acceptFriendRequestHandler,
     addFriendHandler,
     getCurrentUserHandler,
+    getUserProfileHandler,
     getFriendRequestsHandler,
     getFriendsHandler,
     getUserChatsHandler,
@@ -25,5 +26,6 @@ app.post("/invite", addFriendHandler);
 app.post("/reject", rejectFriendRequestHandler);
 app.post("/update", updateUserHandler);
 app.get("/people_may_know", peopleMayKnowHandler);
+app.get("/:user_id", getUserProfileHandler);
 
 export default app;

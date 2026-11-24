@@ -6,15 +6,18 @@ import ToastContext from "../contexts/ToastContext";
 import UserSessionContext from "../contexts/UserSessionContext";
 import useToast from "../hooks/useToast";
 import useUserSession from "../hooks/useUserSession";
-import { Outlet, useLocation } from "react-router";
+import { Navigate, Outlet, useLocation } from "react-router";
 
 export default function AuthenticatedRoute() {
     const toastManager = useToast();
-    const { userSession } = useUserSession();
+    const { userSession, isLoading } = useUserSession();
     const location = useLocation();
 
-    if (!userSession.access_token) {
+    if (isLoading) {
         return <Loading />;
+    }
+    if (!userSession.access_token) {
+        return <Navigate to="/sign_in" replace state={{ from: location }} />;
     }
 
     return (

@@ -108,6 +108,39 @@ export const getCurrentUserHandler = async (req: Request, res: Response): Promis
     });
 }
 
+export const getUserProfileHandler = async (req: Request, res: Response): Promise<void> => {
+    const viewerId = req.userSession!.user_id!;
+    const userId = req.params.user_id as string;
+    const [user, viewerRooms, userRooms, viewerFriends, userFriends, relationship] = await Promise.all([
+        usersRepository.getUser(userId), roomsRepository.getRooms(viewerId), roomsRepository.getRooms(userId),
+        friendsRepository.getFriends(viewerId), friendsRepository.getFriends(userId), friendsRepository.getRelationship(viewerId, userId),
+    ]);
+    if (!user) { res.status(404).json({ status: 'error', message: 'User not found' }); return; }
+    const roomIds = new Set(viewerRooms.map(room => room._id));
+    const mutualRooms = userRooms.filter(room => roomIds.has(room._id));
+    const otherUserId = (friend: Friend, ownerId: string) => {
+        const inviter = friend.inviter as User;
+        const user = friend.user as User;
+        return inviter._id === ownerId ? user._id : inviter._id;
+    };
+    const viewerFriendIds = new Set(viewerFriends.map(friend => otherUserId(friend, viewerId)));
+    const userFriendIds = new Set(userFriends.map(friend => otherUserId(friend, userId)));
+    const mutualIds = [...userFriendIds].filter((id): id is string => typeof id === 'string' && id !== viewerId && viewerFriendIds.has(id));
+    const friendById = new Map<string, User>();
+    [...viewerFriends, ...userFriends].forEach(friend => {
+        [friend.inviter, friend.user].forEach(person => {
+            if (person && '_id' in person && typeof person._id === 'string') friendById.set(person._id, person as User);
+        });
+    });
+    const mutualFriends = mutualIds.map(id => friendById.get(id)).filter((friend): friend is User => Boolean(friend));
+    const relationshipStatus = viewerId === userId || relationship?.state === 'accept'
+        ? 'friend'
+        : relationship?.state === 'request'
+            ? ((relationship.inviter as User)?._id === viewerId ? 'sent' : 'received')
+            : 'none';
+    res.status(200).json({ status: 'success', data: { user, mutualRooms, mutualFriends, isFriend: relationshipStatus === 'friend', relationshipStatus, relationshipId: relationship?._id } });
+};
+
 export const getUserRoomsHandler = async (req: Request, res: Response): Promise<void> => {
     let userSession = req.userSession!;
     const rooms = await roomsRepository.getRooms(userSession.user_id!);

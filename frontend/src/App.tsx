@@ -13,6 +13,7 @@ import FriendsPage from "./pages/FriendsPage";
 import RoomsPage from "./pages/RoomsPage";
 import RoomDetailPage from "./pages/RoomDetailPage";
 import InviteRoomPage from "./pages/InviteRoomPage";
+import UserProfilePage from "./pages/UserProfilePage";
 
 export default function App() {
   return (
@@ -26,6 +27,7 @@ export default function App() {
           <Route index element={<HomePage />} />
           <Route path="explore" element={<ExplorePage />} />
           <Route path="friends" element={<FriendsPage />} />
+          <Route path="user/:user_id" element={<UserProfilePage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="create_room" element={<CreateRoomPage />} />
           <Route path="chat" element={<ChatPage />} />

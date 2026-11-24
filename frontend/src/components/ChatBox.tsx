@@ -3,6 +3,7 @@ import useChat from '../hooks/useChat';
 import UserSessionContext from '../contexts/UserSessionContext';
 import { Icon } from '@iconify/react';
 import { useParams } from "react-router";
+import { Link } from "react-router";
 import ToastContext from "../contexts/ToastContext";
 
 export default function ChatBox() {
@@ -60,11 +61,10 @@ export default function ChatBox() {
   return (
     <main className="flex h-full min-h-0 min-w-0 flex-1 flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
       <header className="flex shrink-0 items-center gap-3 border-b border-slate-100 px-4 py-3 sm:px-6">
-        <img alt="" src={targetImage} className="h-11 w-11 rounded-full object-cover ring-2 ring-violet-50" />
-        <div className="min-w-0 flex-1">
-          <div className="truncate text-sm font-semibold text-slate-900">{targetName}</div>
-          <div className="truncate text-xs text-slate-500">{chat.bio || 'Your conversation'}</div>
-        </div>
+        {chat.target?._id && chat.target.username ? <Link to={`/user/${chat.target._id}`} aria-label={`View ${targetName}'s profile`} className="flex min-w-0 flex-1 items-center gap-3 rounded-xl outline-none focus-visible:ring-2 focus-visible:ring-violet-300">
+          <img alt="" src={targetImage} className="h-11 w-11 rounded-full object-cover ring-2 ring-violet-50" />
+          <div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-slate-900">{targetName}</div><div className="truncate text-xs text-slate-500">{chat.bio || 'Your conversation'}</div></div>
+        </Link> : <><img alt="" src={targetImage} className="h-11 w-11 rounded-full object-cover ring-2 ring-violet-50" /><div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-slate-900">{targetName}</div><div className="truncate text-xs text-slate-500">{chat.bio || 'Your conversation'}</div></div></>}
       </header>
 
       <section ref={messagesBox} aria-label="Messages" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-slate-50/70 px-4 py-5 sm:px-8">

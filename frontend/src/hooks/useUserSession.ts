@@ -4,6 +4,7 @@ import axios from "axios";
 
 export default function useUserSession() {
     const [userSession, setUserSession] = useState<UserSession>({ access_token: '', user_id: "" });
+    const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         const accessToken = localStorage.getItem("access_token");
@@ -16,6 +17,7 @@ export default function useUserSession() {
                 user_id: userId,
             });
         }
+        setIsLoading(false);
     }, []);
 
     const signInHandler = async (userCredentials: UserCredentials): Promise<UserSession> => {
@@ -38,5 +40,5 @@ export default function useUserSession() {
         }
     }
 
-    return { userSession, setUserSession, signInHandler, signUpHandler };
+    return { userSession, setUserSession, isLoading, signInHandler, signUpHandler };
 }
