@@ -56,18 +56,25 @@ export default function CreateRoomPage() {
     }
 
     return (
-        <div className="w-full h-full flex flex-col items-center py-6 overflow-auto">
-            <div className='w-11/12 px-10 py-6 flex flex-col gap-16 bg-white rounded-xl'>
-                <div className='text-2xl font-semibold'>Create Room</div>
-                <div className='w-full flex flex-col gap-4'>
-                    <div className='w-full flex items-center gap-4'>
+        <main className="h-full min-h-0 w-full overflow-auto px-4 py-5 sm:px-6 sm:py-7">
+            <div className="mx-auto w-full max-w-5xl">
+                <header className="mb-6">
+                    <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-primaryColor"><Icon icon="lucide:plus" /> New room</div>
+                    <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Create a room</h1>
+                    <p className="mt-1 text-sm text-slate-500">Set up a space for people to connect and chat.</p>
+                </header>
+
+                <section className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-6 lg:p-8">
+                    <div className='mb-6 flex flex-col gap-5 border-b border-slate-100 pb-6 sm:flex-row sm:items-start sm:justify-between'>
+                    <div className='w-full flex flex-col gap-4'>
+                    <div className='w-full flex items-center justify-between gap-2 sm:justify-start sm:gap-4'>
                         {
                             steps.map((step, index) => {
                                 const selected = index == currentStepIndex;
 
                                 return (
                                     <div key={index} className='flex items-center gap-2'>
-                                        <div className={`w-10 h-10 rounded-full flex items-center justify-center text-base ${selected ? "bg-primaryColor text-white" : "bg-transparent text-gray-300"}`}>
+                                        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-sm transition-colors sm:h-10 sm:w-10 ${selected ? "bg-primaryColor text-white shadow-sm" : "bg-slate-100 text-slate-400"}`}>
                                             {step.slug == "Room Details" && <Icon icon={'lucide:info'} />}
                                             {step.slug == "Room Appearance" && <Icon icon={'lucide:images'} />}
                                             {step.slug == "Room Visibility" && <Icon icon={'lucide:globe'} />}
@@ -75,11 +82,11 @@ export default function CreateRoomPage() {
                                         </div>
                                         {
                                             selected && (
-                                                <div className='flex flex-col duration-300'>
-                                                    <div className='text-xs duration-300'>
+                                                <div className='hidden flex-col duration-300 sm:flex'>
+                                                    <div className='text-xs text-slate-500 duration-300'>
                                                         {`Step ${index + 1}/${steps.length}`}
                                                     </div>
-                                                    <div className='text-sm text-primaryColor font-semibold duration-300'>{step.slug}</div>
+                                                    <div className='text-sm font-semibold text-primaryColor duration-300'>{step.slug}</div>
                                                 </div>
                                             )
                                         }
@@ -88,40 +95,44 @@ export default function CreateRoomPage() {
                             })
                         }
                     </div>
-                    <div className='w-full flex flex-col gap-2'>
-                        <div className='text-xl font-bold text-black'>{selectedStep.title}</div>
-                        <div className='text-xs text-gray-400 max-w-sm'>{selectedStep.description}</div>
+                    <div className='min-w-0 flex-1 sm:pt-1'>
+                        <div className='text-xs font-semibold uppercase tracking-wide text-primaryColor sm:hidden'>{`Step ${currentStepIndex + 1} of ${steps.length}`}</div>
+                        <div className='text-lg font-semibold text-slate-900 sm:text-xl'>{selectedStep.title}</div>
+                        <div className='mt-1 max-w-xl text-sm text-slate-500'>{selectedStep.description}</div>
+                    </div>
                     </div>
                 </div>
-                <div className='w-full grow flex flex-col'>
-                    <div ref={sliderContainerRef} className='w-full grow flex overflow-hidden'>
+                <div className='w-full flex flex-col'>
+                    <div ref={sliderContainerRef} className='flex w-full overflow-hidden py-2'>
                         <SliderWrapper selected={selectedStep.slug == "Room Details"}><RoomDetails useRoom={[room, setRoom]} /></SliderWrapper>
                         <SliderWrapper selected={selectedStep.slug == "Room Appearance"}><RoomApearance useRoom={[room, setRoom]} profileImageInputRef={profileImageInputRef} /></SliderWrapper>
                         <SliderWrapper selected={selectedStep.slug == "Room Visibility"}><RoomVisibility useRoom={[room, setRoom]} /></SliderWrapper>
                         <SliderWrapper selected={selectedStep.slug == "Review and Create"}><RoomReview room={room} /></SliderWrapper>
                     </div>
 
-                    <div className='w-full flex items-center justify-end mb-4'>
+                    <div className='mt-6 flex w-full items-center justify-between border-t border-slate-100 pt-5'>
+                        <div className="text-xs font-medium text-slate-400">{`Step ${currentStepIndex + 1} of ${steps.length}`}</div>
                         <div className='flex items-center gap-2'>
                             {
                                 currentStepIndex > 0 && (
-                                    <div onClick={() => { setCurrentStepIndex(state => state - 1); }} className='cursor-pointer duration-300 active:scale-105 px-16 py-1 rounded-full bg-gray-200 text-black'>Prev</div>
+                                    <button type="button" onClick={() => { setCurrentStepIndex(state => state - 1); }} className='rounded-xl px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-primaryColor/30'>Back</button>
                                 )
                             }
                             {
                                 currentStepIndex < (steps.length - 1) && (
-                                    <div onClick={() => { if (validateStep()) { setCurrentStepIndex(state => state + 1); } }} className='cursor-pointer duration-300 active:scale-105 px-16 py-1 rounded-full bg-primaryColor text-white'>Next</div>
+                                    <button type="button" onClick={() => { if (validateStep()) { setCurrentStepIndex(state => state + 1); } }} className='inline-flex items-center gap-2 rounded-xl bg-primaryColor px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-secondaryColor focus:outline-none focus:ring-2 focus:ring-primaryColor/40 focus:ring-offset-2'>Continue <Icon icon="lucide:arrow-right" /></button>
                                 )
                             }
 
                             {
                                 currentStepIndex == (steps.length - 1) && (
-                                    <div onClick={createRoomHandler} className='cursor-pointer duration-300 active:scale-105 px-16 py-1 rounded-full bg-primaryColor text-white'>Create</div>
+                                    <button type="button" onClick={createRoomHandler} disabled={isLoading} className='inline-flex items-center gap-2 rounded-xl bg-primaryColor px-5 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-secondaryColor focus:outline-none focus:ring-2 focus:ring-primaryColor/40 focus:ring-offset-2 disabled:cursor-wait disabled:opacity-60'>Create room <Icon icon="lucide:check" /></button>
                                 )
                             }
                         </div>
                     </div>
                 </div>
+                </section>
             </div>
 
             {
@@ -129,7 +140,7 @@ export default function CreateRoomPage() {
                     <Loading />
                 )
             }
-        </div >
+        </main>
     )
 }
 
