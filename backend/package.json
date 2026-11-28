@@ -12,6 +12,7 @@
   "license": "ISC",
   "dependencies": {
     "@sanity/client": "^8.2.0",
+    "aedes": "^1.2.0",
     "bcrypt": "^6.0.0",
     "busboy": "^1.6.0",
     "cookie-parser": "^1.4.7",

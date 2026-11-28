@@ -1,10 +1,18 @@
-type MessageType = "text" | "image";
-interface Message {
-    _id?: string;
-    chat: Chat | RefDocument;
-    user: User | RefDocument;
+type ChatMessageType = "text" | "image";
+
+interface ChatMessage {
+    _id: string;
+    user: User;
+    chat_id: string;
     message_content: string;
-    message_type: MessageType;
+    message_type: ChatMessageType;
     message_image?: Asset;
-    _createdAt?: string;
+    _createdAt: string;
+}
+
+interface CreateChatMessage {
+    chat_id: string;
+    user_id: string;
+    message_content: string;
+    message_type: ChatMessageType;
 }

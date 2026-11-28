@@ -13,7 +13,7 @@ export default function ChatCard({ chat }: ChatCardProps) {
 
     if (chat.last_message) {
         const message = chat.last_message;
-        const senderId = '_id' in message.user ? message.user._id : message.user._ref;
+        const senderId = message.user._id;
         const sender = message.user as User;
         const preview = message.message_type === 'text' ? message.message_content : 'Photo';
         lastMessage = `${senderId === userSession.user_id ? 'You' : sender.username || target.username || target.name}: ${preview}`;

@@ -1,5 +1,6 @@
 import Loading from "../components/Loading";
 import Navigation from "../components/Navigation";
+import RealtimeConnectionContextProvider from "../components/RealtimeConnectionContextProvider";
 import Toast from "../components/Toast";
 import UserContextProvider from "../components/UserContextProvider";
 import ToastContext from "../contexts/ToastContext";
@@ -24,15 +25,17 @@ export default function AuthenticatedRoute() {
         <ToastContext.Provider value={toastManager}>
             <UserSessionContext.Provider value={userSession} >
                 <UserContextProvider>
-                    <div className='flex flex-row background h-screen w-full'>
-                        <Navigation page={location.pathname} />
-                        <div className='h-full flex-1 bg-[#f1f5fe] rounded-l-3xl flex flex-col items-center'>
-                            <div className='h-full w-full bg-[#f1f5fe] rounded-l-3xl flex flex-col items-center'>
-                                <Outlet />
+                    <RealtimeConnectionContextProvider>
+                        <div className='flex flex-row background h-screen w-full'>
+                            <Navigation page={location.pathname} />
+                            <div className='h-full flex-1 bg-[#f1f5fe] rounded-l-3xl flex flex-col items-center'>
+                                <div className='h-full w-full bg-[#f1f5fe] rounded-l-3xl flex flex-col items-center'>
+                                    <Outlet />
+                                </div>
                             </div>
                         </div>
-                    </div>
-                    <Toast />
+                        <Toast />
+                    </RealtimeConnectionContextProvider>
                 </UserContextProvider>
             </UserSessionContext.Provider>
         </ToastContext.Provider>

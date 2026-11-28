@@ -52,7 +52,13 @@ export const sendImageHandler = async (req: Request, res: Response) => {
     try {
         let file_path = './' + req.file?.path;
 
-        let message = await messagesRepository.createMessage({ chat: { _type: "reference", _ref: chat_id }, message_content: '', message_type: "image", user: { _type: "reference", _ref: userSession.user_id! } });
+        let message = await messagesRepository.createMessage({
+            chat_id: chat_id,
+            user_id: userSession.user_id!,
+            message_content: '',
+            message_type: "image",
+        });
+        
         await messagesRepository.uploadImage(message._id!, file_path);
         message = await messagesRepository.getById(message._id!);
 

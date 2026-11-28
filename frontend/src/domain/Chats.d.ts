@@ -9,8 +9,8 @@ interface Chat {
     _id: string;
     theme: string;
     target: ChatTarget;
-    last_message?: Message;
-    messages?: Message[];
+    last_message?: ChatMessage;
+    messages?: ChatMessage[];
     _createdAt?: string;
     bio?: string;
 }

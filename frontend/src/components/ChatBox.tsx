@@ -37,7 +37,7 @@ export default function ChatBox() {
         await sendMessage(message);
       }
       if (content) {
-        await sendMessage({ chat, message_content: content, message_type: 'text', user: { _type: 'reference', _ref: userSession.user_id! } });
+        await sendMessage({ chat_id: chat._id, message_content: content, message_type: 'text', user_id: userSession.user_id });
       }
       setImages([]);
       setMessageContent('');
@@ -104,12 +104,12 @@ export default function ChatBox() {
   );
 }
 
-interface MessageProps { msg: Message; otherUser?: { username?: string; profile_image?: Asset; }; }
+interface MessageProps { msg: ChatMessage; otherUser?: { username?: string; profile_image?: Asset; }; }
 
 function Message({ msg, otherUser }: MessageProps) {
   const userSession = useContext<UserSession>(UserSessionContext);
   const sender = msg.user as User;
-  const senderId = '_id' in msg.user ? msg.user._id : msg.user._ref;
+  const senderId = msg.user._id;
   const isOwn = senderId === userSession.user_id;
   const senderName = sender.username || (!isOwn ? otherUser?.username : undefined) || 'User';
   const senderImage = sender.profile_image?.url || (!isOwn ? otherUser?.profile_image?.url : undefined) || '/profile.png';
@@ -122,7 +122,7 @@ function Message({ msg, otherUser }: MessageProps) {
       <div className={`flex max-w-[82%] flex-col ${isOwn ? 'items-end' : 'items-start'}`}>
         {!isOwn && <div className="mb-1 px-1 text-xs font-medium text-slate-500">{senderName}</div>}
         {msg.message_type === 'image' && msg.message_image?.url ? <img alt={`Image sent by ${isOwn ? 'you' : senderName}`} src={msg.message_image.url} className="max-h-80 max-w-full rounded-2xl border border-slate-200 bg-white object-contain shadow-sm" /> : (
-          <div className={`whitespace-pre-wrap break-words rounded-2xl px-4 py-2.5 text-sm leading-6 ${isOwn ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700 shadow-sm'}`}>
+          <div className={`whitespace-pre-wrap wrap-break-word rounded-2xl px-4 py-2.5 text-sm leading-6 ${isOwn ? 'rounded-br-md bg-violet-600 text-white' : 'rounded-bl-md border border-slate-200 bg-white text-slate-700 shadow-sm'}`}>
             {msg.message_content}
           </div>
         )}
