@@ -36,3 +36,86 @@ input:focus-visible {
   --color-primaryColor: #B48EFF;
   --color-secondaryColor: #647DCD;
 }
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+html[data-theme="dark"] body {
+  background-color: #0f172a;
+  color: #e2e8f0;
+}
+
+/* Authenticated pages use fixed light backgrounds outside the card components. */
+html[data-theme="dark"] .background {
+  background: linear-gradient(180deg, #31204f 0%, #172554 100%);
+}
+html[data-theme="dark"] [class*="bg-[#f1f5fe]"] { background-color: #0f172a; }
+html[data-theme="dark"] [class*="bg-[#00000099]"] { background-color: rgb(0 0 0 / 65%); }
+
+/* Shared surfaces used across pages, dialogs, chat, room settings, and forms. */
+html[data-theme="dark"] .bg-slate-200,
+html[data-theme="dark"] .bg-slate-300,
+html[data-theme="dark"] .bg-gray-100,
+html[data-theme="dark"] .bg-gray-200,
+html[data-theme="dark"] .bg-gray-300 { background-color: #334155; }
+html[data-theme="dark"] .bg-slate-700,
+html[data-theme="dark"] .bg-slate-900 { background-color: #0b1220; }
+html[data-theme="dark"] .bg-slate-50\/60,
+html[data-theme="dark"] .bg-slate-50\/70 { background-color: rgb(23 32 51 / 85%); }
+html[data-theme="dark"] .bg-violet-50\/70 { background-color: rgb(49 46 68 / 85%); }
+html[data-theme="dark"] .bg-rose-50,
+html[data-theme="dark"] .bg-red-50 { background-color: #3b2530; }
+html[data-theme="dark"] .bg-primaryColor\/10 { background-color: rgb(180 142 255 / 18%); }
+
+/* Keep text readable when components use gray, black, or zinc utility colors. */
+html[data-theme="dark"] .text-black,
+html[data-theme="dark"] .text-gray-600,
+html[data-theme="dark"] .text-gray-500,
+html[data-theme="dark"] .text-zinc-500 { color: #cbd5e1; }
+html[data-theme="dark"] .text-gray-400,
+html[data-theme="dark"] .text-gray-300,
+html[data-theme="dark"] .text-slate-400 { color: #94a3b8; }
+html[data-theme="dark"] .text-gray-200 { color: #64748b; }
+
+/* Soft accent surfaces and separators. */
+html[data-theme="dark"] .border-slate-300,
+html[data-theme="dark"] .border-slate-200\/80 { border-color: #334155; }
+html[data-theme="dark"] .border-slate-200 { border-color: #334155; }
+html[data-theme="dark"] .border-slate-100 { border-color: #29364a; }
+html[data-theme="dark"] .border-white { border-color: #1e293b; }
+html[data-theme="dark"] .ring-violet-50 { --tw-ring-color: #312e45; }
+html[data-theme="dark"] .placeholder\:text-slate-400::placeholder { color: #64748b; }
+html[data-theme="dark"] .hover\:bg-slate-100:hover,
+html[data-theme="dark"] .hover\:bg-slate-200:hover { background-color: #334155; }
+html[data-theme="dark"] .hover\:text-slate-700:hover,
+html[data-theme="dark"] .hover\:text-slate-900:hover { color: #f1f5f9; }
+html[data-theme="dark"] .hover\:border-slate-300:hover { border-color: #475569; }
+
+html[data-theme="dark"] input,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] select {
+  background-color: #172033;
+  color: #e2e8f0;
+  border-color: #475569;
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #64748b; }
+html[data-theme="dark"] input[type="file"] { color: #cbd5e1; }
+html[data-theme="dark"] ::-webkit-scrollbar-track { background: #172033; }
+html[data-theme="dark"] ::-webkit-scrollbar-thumb { background: #475569; }
+html[data-theme="dark"] .bg-white { background-color: #1e293b; }
+html[data-theme="dark"] .bg-white\/95 { background-color: rgb(30 41 59 / 95%); }
+html[data-theme="dark"] .bg-slate-50 { background-color: #172033; }
+html[data-theme="dark"] .bg-slate-100 { background-color: #263449; }
+html[data-theme="dark"] .bg-violet-50 { background-color: #312e45; }
+html[data-theme="dark"] .text-slate-900,
+html[data-theme="dark"] .text-slate-800 { color: #f1f5f9; }
+html[data-theme="dark"] .text-slate-700,
+html[data-theme="dark"] .text-slate-600 { color: #cbd5e1; }
+html[data-theme="dark"] .text-slate-500 { color: #94a3b8; }
+html[data-theme="dark"] .hover\:bg-slate-50:hover { background-color: #263449; }
+html[data-theme="dark"] .hover\:bg-white\/70:hover,
+html[data-theme="dark"] .hover\:bg-white:hover { background-color: #29364a; }

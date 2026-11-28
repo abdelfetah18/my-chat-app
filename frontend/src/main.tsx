@@ -7,6 +7,8 @@ import FormError from './utils/FormError.ts';
 import UnAuthorizedError from './utils/UnAuthorizedError.ts';
 import ServerError from './utils/ServerError.ts';
 
+document.documentElement.dataset.theme = localStorage.getItem('app-theme') === 'dark' ? 'dark' : 'light';
+
 axios.interceptors.response.use(response => response.data, error => {
   if (!axios.isAxiosError(error) || !error.response) {
     return Promise.reject(new Error("Something went wrong"));

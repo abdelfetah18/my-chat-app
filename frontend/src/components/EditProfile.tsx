@@ -139,7 +139,7 @@ export default function EditProfile() {
                 </section>
             </div>
 
-            <div className="sticky bottom-0 -mx-4 flex items-center justify-end gap-2 border-t border-slate-100 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+            <div className="-mx-4 flex items-center justify-end gap-2 border-t border-slate-100 bg-white/95 px-4 py-4 backdrop-blur sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
                 <button type="button" disabled={!isDraft || isLoading} onClick={onCancel} className="rounded-full border border-slate-200 px-5 py-2.5 text-sm font-semibold text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40">Cancel</button>
                 <button type="button" disabled={!isDraft || isLoading} onClick={onSave} className="rounded-full bg-primaryColor px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 focus:outline-none focus:ring-2 focus:ring-primaryColor/30 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400">
                     {isLoading ? "Saving…" : "Save changes"}
