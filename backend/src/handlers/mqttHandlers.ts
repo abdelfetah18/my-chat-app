@@ -30,7 +30,7 @@ export async function authenticateHandler(
         return;
     }
 
-    client.userSession = payload as UserSession;
+    client.userSession = { access_token: accessToken, user: payload.user } as UserSession;
     done(null, true);
 }
 
@@ -49,7 +49,7 @@ export async function authorizePublishHandler(
     if (packet.topic.startsWith("chat/")) {
         const chatId = packet.topic.slice(5);
 
-        const chat = await chatsRepository.getById(chatId, 0, client.userSession.user_id!);
+        const chat = await chatsRepository.getById(chatId, 0, client.userSession.user._id);
         if (!chat) {
             console.error("authorizeSubscribeHandler: [Error] The requested chat does not exist or you are not authorized to access it.");
             callback(new Error("The requested chat does not exist or you are not authorized to access it."));
@@ -69,13 +69,10 @@ export async function authorizePublishHandler(
         }
 
         const chatMessage = await messagesRepository.createMessage(createMessage);
-        // FIXME: Remove this after refactoring userSession property.
-        const user = await usersRepository.getUser(client.userSession.user_id!);
-
         packet.payload = Buffer.from(JSON.stringify({
             _id: chatMessage._id,
             chat_id: createMessage.chat_id,
-            user: user,
+            user: client.userSession.user,
             message_content: chatMessage.message_content,
             message_type: chatMessage.message_type,
             message_image: chatMessage.message_image,
@@ -101,7 +98,7 @@ export async function authorizeSubscribeHandler(
     if (subscription.topic.startsWith("chat/")) {
         const chatId = subscription.topic.slice(5);
 
-        const chat = await chatsRepository.getById(chatId, 0, client.userSession.user_id!);
+        const chat = await chatsRepository.getById(chatId, 0, client.userSession.user._id);
         if (!chat) {
             console.error("authorizeSubscribeHandler: [Error] The requested chat does not exist or you are not authorized to access it.");
             callback(new Error("The requested chat does not exist or you are not authorized to access it."), subscription);
@@ -118,7 +115,7 @@ export function authorizeForwardHandler(
 ): AedesPublishPacket | null | void {
     if (packet.topic.startsWith("chat/")) {
         const message: ChatMessage = JSON.parse(packet.payload.toString());
-        if (client.userSession.user_id == message.user._id) {
+        if (client.userSession.user._id == message.user._id) {
             return null;
         }
     }

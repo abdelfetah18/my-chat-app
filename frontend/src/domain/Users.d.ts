@@ -6,10 +6,7 @@ interface User {
     cover_image?: Asset;
     rooms?: number;
     friends?: number;
-    _createdAt?: string;
-    birthdate?: string;
-    email?: string;
-    password?: string;
+    _createdAt: string;
 }
 
 interface CreateUserForm {

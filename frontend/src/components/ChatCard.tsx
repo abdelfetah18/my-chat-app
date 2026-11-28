@@ -16,7 +16,7 @@ export default function ChatCard({ chat }: ChatCardProps) {
         const senderId = message.user._id;
         const sender = message.user as User;
         const preview = message.message_type === 'text' ? message.message_content : 'Photo';
-        lastMessage = `${senderId === userSession.user_id ? 'You' : sender.username || target.username || target.name}: ${preview}`;
+        lastMessage = `${senderId === userSession.user._id ? 'You' : sender.username || target.username || target.name}: ${preview}`;
     }
 
     const timestamp = chat.last_message?._createdAt || chat._createdAt;

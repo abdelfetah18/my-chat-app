@@ -6,7 +6,10 @@ export function verifyToken(accessToken: string): jwt.JwtPayload | null {
         return jwt.verify(
             accessToken,
             env.JWT_KEY,
-            { algorithms: ["HS256"], ignoreExpiration: false }
+            {
+                algorithms: ["HS256"],
+                ignoreExpiration: false,
+            }
         ) as JwtPayload;
     } catch (err) {
         console.error("verifyToken:", err);

@@ -1,6 +1,6 @@
 interface UserSession {
     access_token: string;
-    user_id?: string;
+    user: User;
 }
 
 interface UserCredentials {
@@ -11,6 +11,6 @@ interface UserCredentials {
 class UsersSessions {
     client: DatabaseClient;
 
-    signIn(userCredentials: UserCredentials): Promise<UserSession>;
+    signIn(userCredentials: UserCredentials): Promise<UserSession | null>;
     signUp(signUpForm: SignUpForm): Promise<User>;
 }

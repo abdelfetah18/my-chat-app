@@ -1,15 +1,10 @@
 interface User {
-    _id?: string;
+    _id: string;
     username: string;
     bio: string;
     profile_image?: Asset;
     cover_image?: Asset;
-    rooms?: number;
-    friends?: number;
-    _createdAt?: string;
-    birthdate?: string;
-    email?: string;
-    password?: string;
+    _createdAt: string;
 }
 
 class Users {

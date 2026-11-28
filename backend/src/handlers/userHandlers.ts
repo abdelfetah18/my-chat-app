@@ -20,7 +20,7 @@ export const acceptFriendRequestHandler = async (req: Request, res: Response): P
 
 export const getUserChatsHandler = async (req: Request, res: Response): Promise<void> => {
     let userSession: UserSession = req.userSession!;
-    let chats = await chatsRepository.getRecentChats(userSession.user_id!);
+    let chats = await chatsRepository.getRecentChats(userSession.user._id);
 
     res.status(200).json({
         status: 'success',
@@ -31,7 +31,7 @@ export const getUserChatsHandler = async (req: Request, res: Response): Promise<
 export const getFriendRequestsHandler = async (req: Request, res: Response): Promise<void> => {
     let user_info = req.userSession!;
 
-    let friendRequests = await friendsRepository.getFriendRequests(user_info.user_id!);
+    let friendRequests = await friendsRepository.getFriendRequests(user_info.user._id);
 
     res.status(200).json({
         status: 'success',
@@ -42,7 +42,7 @@ export const getFriendRequestsHandler = async (req: Request, res: Response): Pro
 export const getFriendsHandler = async (req: Request, res: Response): Promise<void> => {
     let user_info = req.userSession!;
 
-    let friendRequests = await friendsRepository.getFriends(user_info.user_id!);
+    let friendRequests = await friendsRepository.getFriends(user_info.user._id);
 
     res.status(200).json({
         status: 'success',
@@ -51,7 +51,7 @@ export const getFriendsHandler = async (req: Request, res: Response): Promise<vo
 }
 
 export const addFriendHandler = async (req: Request, res: Response): Promise<void> => {
-    let user_id = req.userSession!.user_id!;
+    let user_id = req.userSession!.user._id;
     let { friend_id } = req.body;
 
     let data = await friendsRepository.addFriend(user_id, friend_id);
@@ -60,7 +60,7 @@ export const addFriendHandler = async (req: Request, res: Response): Promise<voi
 }
 
 export const removeFriendHandler = async (req: Request, res: Response): Promise<void> => {
-    const userId = req.userSession!.user_id!;
+    const userId = req.userSession!.user._id;
     const { friend_id: otherUserId } = req.body as { friend_id?: string };
     if (!otherUserId || otherUserId === userId) {
         res.status(400).json({ status: 'error', message: 'Invalid friend id' });
@@ -84,7 +84,7 @@ export const rejectFriendRequestHandler = async (req: Request, res: Response): P
 export const peopleMayKnowHandler = async (req: Request, res: Response): Promise<void> => {
     let userSession = req.userSession!;
 
-    let peopleMayKnow = await friendsRepository.getPeopleMayKnow(userSession.user_id!);
+    let peopleMayKnow = await friendsRepository.getPeopleMayKnow(userSession.user._id);
 
     res.status(200).json({
         status: 'success',
@@ -110,15 +110,15 @@ export const updateUserHandler = async (req: Request, res: Response): Promise<vo
     }
 
     const userSession = req.userSession!;
-    await usersRepository.updateUser(userSession.user_id!, result.data);
-    const user = await usersRepository.getUser(userSession.user_id!);
+    await usersRepository.updateUser(userSession.user._id, result.data);
+    const user = await usersRepository.getUser(userSession.user._id);
 
     res.status(200).json({ status: 'success', message: 'user info updated successfuly!', data: user });
 }
 
 export const getCurrentUserHandler = async (req: Request, res: Response): Promise<void> => {
     let user_info = req.userSession!;
-    let user = await usersRepository.getUser(user_info.user_id!);
+    let user = await usersRepository.getUser(user_info.user._id);
 
     res.status(200).json({
         status: 'success',
@@ -127,7 +127,7 @@ export const getCurrentUserHandler = async (req: Request, res: Response): Promis
 }
 
 export const getUserProfileHandler = async (req: Request, res: Response): Promise<void> => {
-    const viewerId = req.userSession!.user_id!;
+    const viewerId = req.userSession!.user._id;
     const userId = req.params.user_id as string;
     const [user, viewerRooms, userRooms, viewerFriends, userFriends, relationship] = await Promise.all([
         usersRepository.getUser(userId), roomsRepository.getRooms(viewerId), roomsRepository.getRooms(userId),
@@ -155,15 +155,15 @@ export const getUserProfileHandler = async (req: Request, res: Response): Promis
         ? 'self'
         : relationship?.state === 'accept'
             ? 'friend'
-        : relationship?.state === 'request'
-            ? ((relationship.inviter as User)?._id === viewerId ? 'sent' : 'received')
-            : 'none';
+            : relationship?.state === 'request'
+                ? ((relationship.inviter as User)?._id === viewerId ? 'sent' : 'received')
+                : 'none';
     res.status(200).json({ status: 'success', data: { user, mutualRooms, mutualFriends, isFriend: relationshipStatus === 'friend', relationshipStatus, relationshipId: relationship?._id } });
 };
 
 export const getUserRoomsHandler = async (req: Request, res: Response): Promise<void> => {
     let userSession = req.userSession!;
-    const rooms = await roomsRepository.getRooms(userSession.user_id!);
+    const rooms = await roomsRepository.getRooms(userSession.user._id);
     res.status(200).json({
         status: 'success',
         data: rooms

@@ -61,8 +61,8 @@ export default function useRealtimeConnection() {
         const uri = `${(import.meta.env.MODE != 'development' ? 'wss://my-chat-app.onrender.com' : `ws://${location.host.replace('3000', '4000')}`)}/ws`;
 
         mqttClientRef.current = mqtt.connect(uri, {
-            clientId: userSession.user_id,
-            username: userSession.user_id,
+            clientId: userSession.user._id,
+            username: userSession.user._id,
             password: `Bearer ${userSession.access_token}`,
             reconnectPeriod: 1000,
             

@@ -6,6 +6,7 @@ const initUser: User = {
     _id: crypto.randomUUID(),
     username: "user",
     bio: "",
+    _createdAt: "",
 };
 
 export type UseUserReturnValue = {
@@ -44,7 +45,7 @@ export default function useUser(): UseUserReturnValue {
 
     const updateUser = async (updateUserForm: UpdateUserForm) => {
         const result = await updateUserProfile(updateUserForm);
-        if(result.data){
+        if (result.data) {
             setUser(result.data);
         }
     }

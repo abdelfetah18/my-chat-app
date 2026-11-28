@@ -2,7 +2,20 @@ import { useEffect, useState } from "react";
 import * as RoomsRest from "../rest_api/RoomsRest";
 
 export default function useRoom(room_id?: string | undefined) {
-    const [room, setRoom] = useState<Room>({ name: '', bio: '', is_public: true, admin: { _id: '', username: '', bio: '' }, total_members: 0, _createdAt: new Date() });
+    const [room, setRoom] = useState<Room>({
+        name: '',
+        bio: '',
+        is_public: true,
+        admin: {
+            _id: '',
+            username: '',
+            bio: '',
+            _createdAt: "",
+
+        },
+        total_members: 0,
+        _createdAt: new Date(),
+    });
     const [members, setMembers] = useState<RoomMember[]>([]);
 
     useEffect(() => {

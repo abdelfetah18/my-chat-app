@@ -34,10 +34,15 @@ export default function ChatBox() {
     try {
       for (const image of images) {
         const message = await sendImage(image);
-        await sendMessage(message);
+        await sendMessage({
+          user_id: message.user._id,
+          chat_id: message.chat_id,
+          message_content: "",
+          message_type: "image",
+        });
       }
       if (content) {
-        await sendMessage({ chat_id: chat._id, message_content: content, message_type: 'text', user_id: userSession.user_id });
+        await sendMessage({ chat_id: chat._id, message_content: content, message_type: 'text', user_id: userSession.user._id });
       }
       setImages([]);
       setMessageContent('');
@@ -110,7 +115,7 @@ function Message({ msg, otherUser }: MessageProps) {
   const userSession = useContext<UserSession>(UserSessionContext);
   const sender = msg.user as User;
   const senderId = msg.user._id;
-  const isOwn = senderId === userSession.user_id;
+  const isOwn = senderId === userSession.user._id;
   const senderName = sender.username || (!isOwn ? otherUser?.username : undefined) || 'User';
   const senderImage = sender.profile_image?.url || (!isOwn ? otherUser?.profile_image?.url : undefined) || '/profile.png';
   const createdAt = msg._createdAt ? new Date(msg._createdAt) : new Date();

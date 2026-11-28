@@ -59,7 +59,7 @@ export default function useChat(chat_id: string) {
         });
     }
 
-    const sendImage = async (image: File): Promise<CreateChatMessage> => {
+    const sendImage = async (image: File): Promise<ChatMessage> => {
         let response = await MessagesRest.sendImage(chat_id, image);
         if (response.status == "success") {
             return response.data;

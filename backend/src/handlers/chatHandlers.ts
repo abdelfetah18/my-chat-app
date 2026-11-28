@@ -7,7 +7,7 @@ export const getChatByIdHandler = async (req: Request, res: Response): Promise<v
     const chatId = req.params["chat_id"] as string;
     const offset = req.query["offset"] as string;
 
-    let chat = await chatsRepository.getById(chatId, parseInt(offset), userSession.user_id!);
+    let chat = await chatsRepository.getById(chatId, parseInt(offset), userSession.user._id);
     if (!chat) {
         res.status(200).json({ status: 'error', message: 'Chat does not exist' });
     }
@@ -22,7 +22,7 @@ export const getChatByIdHandler = async (req: Request, res: Response): Promise<v
 export const getRecentChatsHandler = async (req: Request, res: Response): Promise<void> => {
     const user_info = req.userSession!;
 
-    let chats = await chatsRepository.getRecentChats(user_info.user_id!);
+    let chats = await chatsRepository.getRecentChats(user_info.user._id);
     chats = chats.filter(c => c.target);
 
     res.status(200).json({
@@ -35,7 +35,7 @@ export const searchChatsHandler = async (req: Request, res: Response): Promise<v
     let user_info = req.userSession!;
     let query = req.query.q as string;
 
-    let chats = await chatsRepository.getChatsByName(query, user_info.user_id!);
+    let chats = await chatsRepository.getChatsByName(query, user_info.user._id);
     chats = chats.filter(c => c.target);
 
     res.status(200).json({
@@ -54,11 +54,11 @@ export const sendImageHandler = async (req: Request, res: Response) => {
 
         let message = await messagesRepository.createMessage({
             chat_id: chat_id,
-            user_id: userSession.user_id!,
+            user_id: userSession.user._id,
             message_content: '',
             message_type: "image",
         });
-        
+
         await messagesRepository.uploadImage(message._id!, file_path);
         message = await messagesRepository.getById(message._id!);
 

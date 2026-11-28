@@ -1,6 +1,6 @@
 interface UserSession {
     access_token: string;
-    user_id: string;
+    user: User;
 }
 
 interface UserCredentials {

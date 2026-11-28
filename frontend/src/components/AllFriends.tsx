@@ -24,7 +24,7 @@ const FriendCard = function ({ friend }: { friend: Friend }) {
     const navigate = useNavigate();
     const inviter = friend.inviter as User;
     const user = friend.user as User;
-    const otherUser = userSession.user_id == user._id ? inviter : user;
+    const otherUser = userSession.user._id == user._id ? inviter : user;
     const username = otherUser.username;
     const profileImageURL = otherUser.profile_image != null ? (
         otherUser.profile_image.url + "?h=400&w=400&fit=crop&crop=center"

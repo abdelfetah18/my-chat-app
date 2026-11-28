@@ -6,7 +6,7 @@ interface MessagesRestResponse<T> {
 };
 
 
-export async function sendImage(chat_id: string, image: File): Promise<MessagesRestResponse<Message>> {
+export async function sendImage(chat_id: string, image: File): Promise<MessagesRestResponse<ChatMessage>> {
     let form = new FormData();
 
     form.append('image', image);

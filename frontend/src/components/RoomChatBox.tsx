@@ -26,8 +26,8 @@ export default function RoomChatBox() {
         if (!settingsModal.isOpen) resetRoom();
     }, [settingsModal.isOpen]);
 
-    const isAdmin = (room.admin as User)?._id === userSession.user_id || members.some(member =>
-        (member.user as User)._id === userSession.user_id && member.role === 'admin'
+    const isAdmin = (room.admin as User)?._id === userSession.user._id || members.some(member =>
+        (member.user as User)._id === userSession.user._id && member.role === 'admin'
     );
     const filteredMembers = useMemo(() => {
         const query = memberQuery.trim().toLocaleLowerCase();
