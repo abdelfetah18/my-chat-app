@@ -119,6 +119,7 @@ html[data-theme="dark"] select {
   color: #e2e8f0;
   border-color: #475569;
 }
+html[data-theme="dark"] input.room-search-input { background-color: transparent; }
 html[data-theme="dark"] input::placeholder,
 html[data-theme="dark"] textarea::placeholder { color: #64748b; }
 html[data-theme="dark"] input[type="file"] { color: #cbd5e1; }

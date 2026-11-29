@@ -123,7 +123,7 @@ export default function RoomChatBox() {
                     </div>
                     <label className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-slate-400 sm:w-64">
                         <Icon icon="lucide:search" />
-                        <input value={memberQuery} onChange={event => setMemberQuery(event.target.value)} placeholder="Search members" className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none" />
+                        <input value={memberQuery} onChange={event => setMemberQuery(event.target.value)} placeholder="Search members" className="room-search-input min-w-0 flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none" />
                     </label>
                 </div>
 

@@ -19,7 +19,7 @@ export default function RecentRooms() {
             </div>
             <label className="mb-2 flex shrink-0 items-center gap-2 rounded-xl bg-slate-50 px-3 py-2 text-slate-400">
                 <Icon icon="lucide:search" />
-                <input aria-label="Search rooms" className="min-w-0 flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none" value={query} onChange={(evt) => setQuery(evt.target.value)} placeholder="Search rooms" />
+                <input aria-label="Search rooms" className="room-search-input min-w-0 flex-1 bg-transparent text-sm text-slate-700 placeholder:text-slate-400 outline-none" value={query} onChange={(evt) => setQuery(evt.target.value)} placeholder="Search rooms" />
             </label>
             <div className="flex min-h-0 flex-1 flex-row gap-2 overflow-x-auto overflow-y-hidden lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto">
                 {filteredRooms.map((room) => <Room key={room._id} room={room} />)}

@@ -24,7 +24,7 @@ export default function ExplorePage() {
                     </div>
                     <label className="flex w-full items-center gap-2 rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-slate-400 shadow-sm transition focus-within:border-primaryColor focus-within:ring-4 focus-within:ring-primaryColor/10 sm:max-w-sm">
                         <Icon icon="lucide:search" />
-                        <input aria-label="Search rooms" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search rooms" className="min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
+                        <input aria-label="Search rooms" value={query} onChange={event => setQuery(event.target.value)} placeholder="Search rooms" className="room-search-input min-w-0 flex-1 bg-transparent text-sm text-slate-800 outline-none placeholder:text-slate-400" />
                         {query && <button type="button" aria-label="Clear search" onClick={() => setQuery("")} className="rounded-full p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700"><Icon icon="lucide:x" /></button>}
                     </label>
                 </header>
