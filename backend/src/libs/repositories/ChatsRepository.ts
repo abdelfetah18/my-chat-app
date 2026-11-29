@@ -51,7 +51,7 @@ export default class CDochatsRepository implements Chats {
     async getById(chat_id: string, offset: number,user_id: string): Promise<Chat> {
         let query = `*[_type=="chat" && _id == $chat_id]{
             _id,
-            "messages": *[_type=="message" && chat._ref==^._id] | order(_createdAt asc)[$offset...($offset+20)]${MESSAGE_PROPS},
+            "messages": *[_type=="message" && chat._ref==^._id] | order(_createdAt desc)[$offset...($offset+20)]${MESSAGE_PROPS},
             "target": select(
                 count(*[_type=="room" && chat._ref==^._id]) > 0 => *[_type=="room" && chat._ref==^._id][0]${ROOM_PROPS},
                 count(*[_type=="chat_member" && chat._ref==^._id]) == 2 => *[_type=="chat_member" && chat._ref==^._id && user._ref!=$user_id][0].user->${USER_PROPS}

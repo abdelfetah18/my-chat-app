@@ -64,10 +64,6 @@ export async function authorizePublishHandler(
         }
 
         const createMessage = result.data;
-        if (createMessage.message_type == "image") {
-            return;
-        }
-
         const chatMessage = await messagesRepository.createMessage(createMessage);
         packet.payload = Buffer.from(JSON.stringify({
             _id: chatMessage._id,

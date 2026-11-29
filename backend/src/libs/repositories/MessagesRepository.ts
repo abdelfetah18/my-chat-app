@@ -1,7 +1,6 @@
 import { basename } from "path";
 import { readFileSync } from "fs";
 import { MESSAGE_PROPS } from "../database/props.js";
-import type { SanityDocument } from "@sanity/client";
 import type { CreateChatMessage } from "../../zod-schemas/create-message.js";
 
 export default class MessagesRepository implements Messages {
@@ -15,6 +14,13 @@ export default class MessagesRepository implements Messages {
             chat: { _type: "reference", _ref: message.chat_id },
             user: { _type: "reference", _ref: message.user_id },
             message_content: message.message_content,
+            message_image: {
+                _type: 'image',
+                asset: {
+                    _type: "reference",
+                    _ref: message.message_image?._id,
+                }
+            },
             message_type: message.message_type,
         });
     }

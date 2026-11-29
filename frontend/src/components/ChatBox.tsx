@@ -1,4 +1,4 @@
-import { type ChangeEvent, type FormEvent, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { type ChangeEvent, type FormEvent, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import useChat from '../hooks/useChat';
 import UserSessionContext from '../contexts/UserSessionContext';
 import { Icon } from '@iconify/react';
@@ -10,20 +10,53 @@ export default function ChatBox() {
   const params = useParams();
   const userSession = useContext(UserSessionContext);
   const toastManager = useContext(ToastContext);
-  const { chat, sendImage, sendMessage } = useChat(params.chat_id as string);
+  const { chat, uploadChatImage, sendMessage, loadMore } = useChat(params.chat_id as string);
   const [messageContent, setMessageContent] = useState('');
   const [images, setImages] = useState<File[]>([]);
   const [isSending, setIsSending] = useState(false);
   const messagesBox = useRef<HTMLDivElement>(null);
+  const isLoadingMore = useRef(false);
+  const scrollAnchor = useRef<{ height: number; top: number } | null>(null);
+  const isAtBottom = useRef(true);
   const uploadImageInput = useRef<HTMLInputElement>(null);
   const isValidChat = Boolean(chat._id);
   const imagePreviews = useMemo(() => images.map(image => URL.createObjectURL(image)), [images]);
 
   useEffect(() => () => imagePreviews.forEach(URL.revokeObjectURL), [imagePreviews]);
 
-  useEffect(() => {
-    messagesBox.current?.scrollTo({ top: messagesBox.current.scrollHeight, behavior: 'smooth' });
+  useLayoutEffect(() => {
+    const box = messagesBox.current;
+    if (!box) return;
+
+    if (scrollAnchor.current) {
+      const { height, top } = scrollAnchor.current;
+      box.scrollTop = top + box.scrollHeight - height;
+      scrollAnchor.current = null;
+      return;
+    }
+
+    if (isAtBottom.current) box.scrollTop = box.scrollHeight;
   }, [chat.messages]);
+
+  function handleMessagesScroll(): void {
+    const box = messagesBox.current;
+    if (!box) return;
+
+    isAtBottom.current = box.scrollHeight - box.scrollTop - box.clientHeight < 48;
+
+    if (box.scrollTop > 24 || isLoadingMore.current || chat.messages?.length === 0) return;
+
+    isLoadingMore.current = true;
+    scrollAnchor.current = { height: box.scrollHeight, top: box.scrollTop };
+    void loadMore()
+      .catch(() => {
+        scrollAnchor.current = null;
+        toastManager.alertError('Previous messages could not be loaded. Please try again.');
+      })
+      .finally(() => {
+        isLoadingMore.current = false;
+      });
+  }
 
   async function sendMsg(event?: FormEvent): Promise<void> {
     event?.preventDefault();
@@ -33,16 +66,22 @@ export default function ChatBox() {
     setIsSending(true);
     try {
       for (const image of images) {
-        const message = await sendImage(image);
+        const asset = await uploadChatImage(image, (_) => { });
         await sendMessage({
-          user_id: message.user._id,
-          chat_id: message.chat_id,
+          chat_id: chat._id,
+          user_id: userSession.user._id,
           message_content: "",
+          message_image: asset,
           message_type: "image",
         });
       }
       if (content) {
-        await sendMessage({ chat_id: chat._id, message_content: content, message_type: 'text', user_id: userSession.user._id });
+        await sendMessage({
+          chat_id: chat._id,
+          user_id: userSession.user._id,
+          message_content: content,
+          message_type: 'text',
+        });
       }
       setImages([]);
       setMessageContent('');
@@ -72,7 +111,7 @@ export default function ChatBox() {
         </Link> : <><img alt="" src={targetImage} className="h-11 w-11 rounded-full object-cover ring-2 ring-violet-50" /><div className="min-w-0 flex-1"><div className="truncate text-sm font-semibold text-slate-900">{targetName}</div><div className="truncate text-xs text-slate-500">{chat.bio || 'Your conversation'}</div></div></>}
       </header>
 
-      <section ref={messagesBox} aria-label="Messages" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-slate-50/70 px-4 py-5 sm:px-8">
+      <section ref={messagesBox} onScroll={handleMessagesScroll} aria-label="Messages" className="flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto bg-slate-50/70 px-4 py-5 sm:px-8">
         {chat.messages?.length ? chat.messages.map((message, index) => <Message key={message._id || index} msg={message} otherUser={chat.target?.username ? chat.target : undefined} />) : (
           <div className="m-auto flex max-w-sm flex-col items-center px-6 py-10 text-center">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-2xl text-violet-500 shadow-sm"><Icon icon="lucide:messages-square" /></div>

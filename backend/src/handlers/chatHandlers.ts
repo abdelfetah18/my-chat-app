@@ -44,28 +44,3 @@ export const searchChatsHandler = async (req: Request, res: Response): Promise<v
         data: chats
     });
 }
-
-export const sendImageHandler = async (req: Request, res: Response) => {
-    let userSession = req.userSession!;
-    let { chat_id } = req.body;
-
-    try {
-        let file_path = './' + req.file?.path;
-
-        let message = await messagesRepository.createMessage({
-            chat_id: chat_id,
-            user_id: userSession.user._id,
-            message_content: '',
-            message_type: "image",
-        });
-
-        await messagesRepository.uploadImage(message._id!, file_path);
-        message = await messagesRepository.getById(message._id!);
-
-        res.setHeader('Access-Control-Allow-Origin', '*');
-        res.status(200).json({ status: 'success', message: 'Uploaded successfuly!', data: message });
-    } catch (error) {
-        console.log({ error })
-        res.status(200).json({ status: "error", error, message: "Something went wrong!" });
-    }
-}

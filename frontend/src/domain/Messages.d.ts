@@ -14,5 +14,6 @@ interface CreateChatMessage {
     chat_id: string;
     user_id: string;
     message_content: string;
+    message_image?: Asset;
     message_type: ChatMessageType;
 }
