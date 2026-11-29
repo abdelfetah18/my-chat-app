@@ -9,7 +9,7 @@ export default function RecentRooms() {
     const filteredRooms = rooms.filter(room => room.name.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()));
 
     return (
-        <aside className="flex h-40 w-full shrink-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm lg:h-full lg:w-72 lg:p-4">
+        <aside className="flex h-40 w-full shrink-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm lg:h-full lg:w-64 lg:p-4">
             <div className="mb-3 flex items-center justify-between px-1">
                 <div>
                     <div className="text-sm font-semibold text-slate-900">Your rooms</div>

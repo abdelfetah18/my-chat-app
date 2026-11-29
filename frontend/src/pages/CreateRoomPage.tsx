@@ -57,7 +57,7 @@ export default function CreateRoomPage() {
 
     return (
         <main className="h-full min-h-0 w-full overflow-auto px-4 py-5 sm:px-6 sm:py-7">
-            <div className="mx-auto w-full max-w-5xl">
+            <div className="mx-auto w-full max-w-7xl">
                 <header className="mb-6">
                     <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-violet-50 px-3 py-1 text-xs font-semibold text-primaryColor"><Icon icon="lucide:plus" /> New room</div>
                     <h1 className="text-2xl font-semibold text-slate-900 sm:text-3xl">Create a room</h1>

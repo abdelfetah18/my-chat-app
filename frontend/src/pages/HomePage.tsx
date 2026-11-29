@@ -18,7 +18,7 @@ export default function HomePage() {
 
     return (
         <main className="h-full w-full overflow-auto p-4 sm:p-6">
-            <section className="mx-auto w-full max-w-6xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
+            <section className="mx-auto w-full max-w-7xl overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-sm">
                 <div className="relative h-36 bg-gradient-to-r from-violet-200 via-indigo-100 to-sky-100 sm:h-48 lg:h-56">
                     <img alt="" className="absolute inset-0 h-full w-full object-cover" src={user.cover_image?.url || "/cover.png"} />
                 </div>

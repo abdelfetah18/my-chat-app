@@ -18,7 +18,7 @@ export default function RecentChats() {
   }, [query, search]);
 
   return (
-    <aside className="flex h-40 w-full shrink-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm lg:h-full lg:w-80 lg:p-4">
+    <aside className="flex h-40 w-full shrink-0 flex-col rounded-3xl border border-slate-200/80 bg-white p-3 shadow-sm lg:h-full lg:w-64 lg:p-4">
       <div className="mb-3 flex items-center justify-between px-1">
         <div>
           <h1 className="text-sm font-semibold text-slate-900">Messages</h1>
