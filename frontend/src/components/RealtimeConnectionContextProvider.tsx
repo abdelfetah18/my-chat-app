@@ -1,5 +1,6 @@
 import { RealtimeConnectionContext } from "../contexts/RealtimeConnectionContext";
 import useRealtimeConnection from "../hooks/useRealtimeConnection";
+import Loading from "./Loading";
 
 interface RealtimeConnectionContextProviderProps {
     children: React.ReactNode;
@@ -9,7 +10,7 @@ export default function RealtimeConnectionContextProvider({ children }: Realtime
     const useRealtimeConnectionValue = useRealtimeConnection();
 
     if (!useRealtimeConnectionValue.isConnected) {
-        return "Loading...";
+        return <Loading message="Connecting…" />;
     }
 
     return (

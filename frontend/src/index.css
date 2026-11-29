@@ -48,6 +48,24 @@ html[data-theme="dark"] body {
   color: #e2e8f0;
 }
 
+.loading-screen {
+  background: radial-gradient(ellipse at top, #f5f0ff 0%, #f8fafc 48%, #eef2ff 100%);
+}
+
+html[data-theme="dark"] .loading-screen {
+  background: radial-gradient(ellipse at top, #24203b 0%, #0f172a 52%, #111827 100%);
+}
+
+html[data-theme="dark"] .loading-bubble {
+  background-color: #1e293b;
+  border-color: #334155;
+  box-shadow: 0 10px 20px rgb(0 0 0 / 20%);
+}
+
+html[data-theme="dark"] .loading-message {
+  color: #e2e8f0;
+}
+
 /* Authenticated pages use fixed light backgrounds outside the card components. */
 html[data-theme="dark"] .background {
   background: linear-gradient(180deg, #31204f 0%, #172554 100%);
