@@ -1,40 +1,72 @@
-# Chat App
+# My Chat App
 
-This is a chat application built using **Next.js**, **TailwindCSS**, and **Sanity.io**.
+A real-time chat app for connecting with friends and joining community rooms.
 
-### Live Preview
-Check out the app: [Live Demo](https://my-chat-app.onrender.com/)
+## The project
 
----
+This began as a personal project and a way for me to learn Next.js. It was an older project that I recently refactored.
+
+As the project grew, I found that Next.js brought along features this app did not need, and some of its conventions were not the right fit for how I wanted to build it. I split the application into separate frontend and backend projects: a focused React app for the interface and an Express API for application logic. That structure has made it easier for me to work on each part independently. More recently, AI tools have helped me iterate faster on fixes and UI redesigns while continuing to shape the project myself.
 
 ## Features
 
-1. **User Profiles**: Each user can set up a profile with a username, bio, profile picture, and cover photo.
-2. **Friends System**: Users can send, accept, or reject friend requests.
-3. **Direct Messaging**: Friends can send direct messages to each other.
-4. **Chat Rooms**: Users can create customizable chat rooms and invite friends to join.
-5. **Emoji Picker**: Express yourself using a wide range of emojis in your conversations.
+- **User profiles:** Set a username, bio, profile picture, and cover photo.
+- **Friends:** Discover people, send friend requests, and accept or reject incoming requests.
+- **Direct messages:** Chat with friends in real time.
+- **Chat rooms:** Create rooms, customize their appearance, and choose public or private visibility.
+- **Room invite links:** Room admins can create multiple invite links for private rooms. Links expire and can be managed or revoked in room settings.
 
----
+## Technology
 
-## Technology Stack
+### Frontend
 
-- **Database**: Powered by [Sanity.io](https://sanity.io), a real-time content platform that allows seamless collaboration for building dynamic digital experiences.
-  
-- **Authentication & Authorization**: Managed using **JWT (JSON Web Token)**, implemented through middleware for secure access control.
+- React 19 and TypeScript
+- Vite
+- Tailwind CSS 4
+- React Router
+- Axios
+- Iconify and Framer Motion
 
-- **API**: Built with **REST API** architecture, designed to support future mobile app integration.
+### Backend
 
-- **Real-Time Communication**: Utilizes **WebSocket** for real-time messaging. The system is event-driven, where the WebSocket server listens for and emits events upon receiving data. The client follows a similar event-based structure to manage data exchange.
----
+- Node.js and TypeScript
+- Express 5 REST API
+- WebSockets for real-time messaging
+- JSON Web Tokens and bcrypt for authentication
+- Zod for validation
+- Sanity client for data access
 
-## Images from the app
-![home](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/home.png)
-![chat](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/chat.png)
-![create_room](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/create_room.png)
-![explore](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/explore.png)
-![friends](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/friends.png)
-![rooms](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/rooms.png)
-![setting](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/setting.png)
-![update_room](https://raw.githubusercontent.com/abdelfetah18/my-chat-app/master/public/ui/update_room.png)
+### Data and content management
 
+- [Sanity](https://www.sanity.io/) stores application data, including users, rooms, friendships, chats, and messages.
+- Sanity Studio provides the project’s content-management interface and schemas.
+
+## Run locally
+
+You’ll need Node.js, npm, and access to the configured Sanity project.
+
+Configure the backend environment in `backend/.env` with the required JWT, port, environment, and Sanity credentials. Start the API:
+
+```bash
+cd backend
+npm install
+npm start
+```
+
+In another terminal, start the frontend:
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+To run Sanity Studio locally, start it in a third terminal:
+
+```bash
+cd sanity-studio
+npm install
+npm run dev
+```
+
+The Vite development server proxies `/api` and `/ws` requests to the backend on `localhost:3000`.
