@@ -4,7 +4,7 @@
 
 [[redirects]]
   from = "/api/*"
-  to = "https://my-chat-app-backend-qlxe.onrender.com/api/:splat"
+  to = "https://my-chat-app.onrender.com/api/:splat"
   status = 200
   force = true
 
