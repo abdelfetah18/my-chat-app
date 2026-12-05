@@ -19,7 +19,7 @@ export default function Loading({ message }: LoadingProps) {
                             <span key={dot} className="h-2.5 w-2.5 animate-bounce rounded-full bg-primaryColor" style={{ animationDelay: `${dot * 140}ms` }} />
                         ))}
                     </div>
-                    <p className="text-base font-semibold text-slate-700 loading-message">{message}</p>
+                    <p className="text-base font-semibold text-slate-700 loading-message whitespace-pre">{message}</p>
                     <p className="mt-2 text-sm text-slate-400">Just a moment</p>
                 </div>
             </main>
