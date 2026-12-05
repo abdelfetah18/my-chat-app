@@ -2,8 +2,6 @@
 
 A real-time chat app for connecting with friends and joining community rooms.
 
-**Live demo:** [my-chat-app.onrender.com](https://my-chat-app.onrender.com/)
-
 ## The project
 
 This began as a personal project and a way for me to learn Next.js. It was an older project that I recently refactored.
